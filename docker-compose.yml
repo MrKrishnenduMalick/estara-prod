@@ -1,0 +1,73 @@
+# ESTARA on one computer: database, API, background worker and dashboard.
+#
+#   python3 scripts/setup.py        (once: writes .env files with fresh secrets)
+#   docker compose up -d --build
+#   docker compose --profile tunnel up -d     (adds a public https address for Dograh)
+#
+# Ports avoid Dograh's own (3010, 8000, 5432, 6379, 9000), so both run side by side.
+name: estara
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: estara_owner
+      POSTGRES_DB: estara
+      POSTGRES_PASSWORD: ${DB_OWNER_PASSWORD:?run python3 scripts/setup.py first}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U estara_owner -d estara"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    image: estara-api
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    env_file: backend/.env
+    environment: &db
+      DATABASE_URL: postgresql+psycopg://estara_app:${DB_APP_PASSWORD}@db:5432/estara
+      MIGRATION_DATABASE_URL: postgresql+psycopg://estara_owner:${DB_OWNER_PASSWORD}@db:5432/estara
+      STORAGE_DIR: /srv/storage
+      DATASET_DIR: /srv/dataset/ESTARA_DEMO_DATA
+    ports: ["127.0.0.1:8080:8080"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["storage:/srv/storage"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/api/health/live')"]
+      interval: 10s
+      start_period: 120s
+      retries: 10
+
+  worker:
+    image: estara-api
+    command: ["python", "-m", "app.worker"]
+    restart: unless-stopped
+    depends_on: { api: { condition: service_healthy } }
+    env_file: backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://estara_app:${DB_APP_PASSWORD}@db:5432/estara
+      STORAGE_DIR: /srv/storage
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["storage:/srv/storage"]
+
+  web:
+    build:
+      context: frontend
+      args: { NEXT_PUBLIC_API_URL: "${NEXT_PUBLIC_API_URL:-http://localhost:8080}" }
+    restart: unless-stopped
+    ports: ["127.0.0.1:3080:8080"]
+
+  # A temporary public address for demos and development. For a client, use a named tunnel or
+  # your own domain (docs/TUNNEL.md).
+  tunnel:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "--url", "http://api:8080"]
+    depends_on: { api: { condition: service_healthy } }
+
+volumes:
+  db:
+  storage:

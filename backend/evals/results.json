@@ -1,0 +1,87 @@
+{
+ "conversations": 23,
+ "turns": 74,
+ "factual_accuracy_answers": {
+  "ok": 73,
+  "total": 73
+ },
+ "validator_accuracy": {
+  "ok": 29,
+  "total": 29
+ },
+ "decision_accuracy_checks": {
+  "ok": 129,
+  "total": 130
+ },
+ "turns_fully_passed": {
+  "ok": 73,
+  "total": 74
+ },
+ "tool_execution": {
+  "ok": 74,
+  "total": 74
+ },
+ "tool_failure_handling": {
+  "ok": 7,
+  "total": 7
+ },
+ "repeated_questions": [],
+ "by_category": {
+  "budget": {
+   "turns": 7,
+   "passed": 7
+  },
+  "comparison": {
+   "turns": 2,
+   "passed": 2
+  },
+  "handoff": {
+   "turns": 3,
+   "passed": 3
+  },
+  "incorrect_previous_answer": {
+   "turns": 3,
+   "passed": 3
+  },
+  "language": {
+   "turns": 13,
+   "passed": 12
+  },
+  "long_conversation": {
+   "turns": 21,
+   "passed": 21
+  },
+  "mandatory": {
+   "turns": 5,
+   "passed": 5
+  },
+  "objection": {
+   "turns": 6,
+   "passed": 6
+  },
+  "returning_buyer": {
+   "turns": 5,
+   "passed": 5
+  },
+  "site_visit": {
+   "turns": 5,
+   "passed": 5
+  },
+  "unsupported_facts": {
+   "turns": 4,
+   "passed": 4
+  }
+ },
+ "failures": [
+  {
+   "conversation": "bengali-conversation",
+   "turn": 3,
+   "said": "Thik ache, ami prothom ta dekhte chai",
+   "problems": [
+    "language: expected banglish, got bn"
+   ],
+   "answer": "For Quartz Residences unit B 1202, 3 BHK apartment, the next open times are: Monday 28 December, 10 AM; Monday 28 December, 12 PM; Tuesday 29 December, 10 AM."
+  }
+ ],
+ "generated": "2026-12-27 12:07 UTC"
+}
