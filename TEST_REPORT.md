@@ -1,4 +1,6 @@
-# Test report
+# Historical test report
+
+> This is a snapshot of an earlier repository state. It is retained as historical evidence only; it does not validate the December 2026 product-direction changes. Check the latest GitHub Actions run and repeat the live-call checklist before relying on these results.
 
 Run in December 2026 on Linux: Python 3.13, Node 22, PostgreSQL 16 with pgvector, Chrome. The backend
 suite, dashboard build, browser suite and secret check were run on a clean extract of the ZIP, with fresh
