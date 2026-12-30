@@ -706,6 +706,11 @@ def _score(p: Property, b: Buyer, medians: dict) -> tuple[int, list[str], bool]:
     if b.purpose == "family_home" and ((p.bedrooms or 0) >= 3 or "family" in p.tags):
         pts += 8
         why.append("suits a family")
+    if b.family_size and b.family_size >= 3 and p.bedrooms is not None:
+        bedroom_points = min(8, max(0, p.bedrooms - 1) * 3)
+        if bedroom_points:
+            pts += bedroom_points
+            why.append(f"{p.bedrooms} bedrooms for your household of {b.family_size}")
     if b.timeline_months is not None and b.timeline_months <= 12:
         if p.construction_status == "ready":
             pts += 15
