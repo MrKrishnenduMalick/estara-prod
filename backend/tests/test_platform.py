@@ -47,6 +47,17 @@ def env(monkeypatch):  # noqa: ANN001, ANN201
     get_settings.cache_clear()
 
 
+# ---------------------------------------------------------------- demo and production boundary
+
+
+async def test_demo_seed_is_blocked_in_production(seeded, env) -> None:  # noqa: ANN001
+    from app.demo import seed
+
+    env(ENVIRONMENT="production")
+    with pytest.raises(RuntimeError, match="Demo data seeding is disabled in production"):
+        await seed.seed_all(seeded)
+
+
 # ---------------------------------------------------------------- sign-in
 
 
