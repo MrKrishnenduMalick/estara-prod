@@ -865,13 +865,13 @@ async def test_setup_builds_the_agent_and_checks_it(client, seeded, dograh, monk
         assert "AI assistant" in start["data"]["greeting"]
         assert start["data"]["allow_greeting_interrupt"] is False
         assert hook["data"]["endpoint_url"].endswith("/api/dograh/call-completed")
-        assert w["workflow_configurations"]["max_call_duration"] == 960
+        assert w["workflow_configurations"]["max_call_duration"] == 1860
         conf = next(iter(dograh.configurations.values()))["configuration"]
         by_id = {c["uuid"]: c for c in dograh.connections.values()}
         assert conf["stt"]["settings"]["model"] == "nova-3-general"
         assert conf["llm"]["settings"]["model"] == "llama-3.3-70b-versatile"
         back = conf["llm_fallback"]["rules"][0]["target"]
-        assert by_id[back["provider_connection_uuid"]]["provider"] == "google"
+        assert by_id[back["provider_connection_uuid"]]["provider"] == "groq"
         voice = by_id[conf["tts"]["provider_connection_uuid"]]
         assert voice["provider"] == "speaches" and conf["tts"]["settings"]["model"] == "mulberry"
         assert voice["connection_settings"]["base_url"].endswith("/api/voice/tts/v1")
