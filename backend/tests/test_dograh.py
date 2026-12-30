@@ -851,7 +851,7 @@ async def test_setup_builds_the_agent_and_checks_it(client, seeded, dograh, monk
         await store.save(seeded, "deepgram", {}, {"api_key": "dg-key-00000001"}, "t")
         await store.save(seeded, "rumik", {"speaker": "aisha"}, {"api_key": "rk-key-0001"}, "t")
         await add(seeded, "groq", "groq-1111")
-        await add(seeded, "gemini", "gem-1111")
+        await add(seeded, "groq", "groq-2222")
         r = await client.post("/api/integrations/dograh/setup", headers=h, json={})
         assert r.status_code == 200, r.text
         out = r.json()
@@ -869,9 +869,9 @@ async def test_setup_builds_the_agent_and_checks_it(client, seeded, dograh, monk
         conf = next(iter(dograh.configurations.values()))["configuration"]
         by_id = {c["uuid"]: c for c in dograh.connections.values()}
         assert conf["stt"]["settings"]["model"] == "nova-3-general"
-        assert conf["llm"]["settings"]["model"] == "llama-3.3-70b-versatile"
+        assert conf["llm"]["settings"]["model"] == "openai/gpt-oss-120b"
         back = conf["llm_fallback"]["rules"][0]["target"]
-        assert by_id[back["provider_connection_uuid"]]["provider"] == "groq"
+        assert by_id[back["provider_connection_uuid"]]["provider"] == "groq"\n        assert back["settings"]["model"] == "openai/gpt-oss-20b"
         voice = by_id[conf["tts"]["provider_connection_uuid"]]
         assert voice["provider"] == "speaches" and conf["tts"]["settings"]["model"] == "mulberry"
         assert voice["connection_settings"]["base_url"].endswith("/api/voice/tts/v1")
