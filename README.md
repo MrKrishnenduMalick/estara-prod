@@ -1,67 +1,70 @@
 # ESTARA
 
-**Real Estate CRM with Integrated Inbound Voice Operations**, by BILEKSA.
+**Autonomous Real Estate Sales Department**, by BILEKSA.
 
-A buyer calls your project number. An AI agent answers, says that it is an AI, finds out what the
-buyer needs, offers only units you really have, notes their worries in their own words, and asks
-for a site visit. Your team confirms the visit. The dashboard then shows the salesperson who the
-buyer is, what they want, what is holding them back, and what to do next.
+ESTARA handles the customer journey from the first property enquiry to a qualified site-visit request. It is designed to understand each buyer as an individual, hold natural context-aware conversations, match verified properties to real needs, explain trade-offs, handle concerns, remember the customer's decision context and keep the developer's sales operation up to date.
 
-| Part | Technology | Job |
+ESTARA is not a fixed-script voice bot or a CRM with a phone interface. It is a sales system whose voice layer is one channel into its property intelligence, customer context, sales workflow and operational controls.
+
+## Product standards
+
+- **Natural, adaptive conversation:** no fixed question sequence or target call duration. The caller sets the pace; a useful conversation may be brief or continue for 15–30 minutes within the configured safety limit.
+- **Customer-specific reasoning:** connect stated needs, profession when relevant, commute, household requirements, budget, timing and objections. Never infer income or personal circumstances from a job title.
+- **Evidence-led recommendations:** prices, availability, dimensions, amenities, payment terms and project claims must come from current approved records or tools.
+- **Honest value comparison:** explain why a more expensive option may or may not fit. Ask before exploring a higher budget; never manufacture urgency, returns or guarantees.
+- **Persistent context:** preserve customer facts, uncertainty, preferences, concerns, discussed properties and agreed next steps across calls.
+- **Reliable execution:** persist leads, prevent duplicate actions, recover failed jobs and make site-visit requests with clear staff confirmation boundaries.
+- **Enterprise controls:** tenant isolation, client-owned infrastructure, encrypted credentials, access control, consent, audit and monitoring.
+
+## Architecture
+
+| Component | Technology | Responsibility |
 | --- | --- | --- |
-| Voice | Dograh with Deepgram Nova-3, Groq (primary and fallback) and Rumik Silk Mulberry | Hears, speaks, takes turns |
-| `backend/` | Python, FastAPI | Every fact, decision, record and permission |
-| `frontend/` | Next.js, exported as static files | The dashboard and a public demo page |
-| Database | PostgreSQL (Supabase) with pgvector and pg_trgm | Records, kept apart for each company by the database itself |
-| `dataset/` | JSON, CSV | A fictional inventory for demonstrations |
+| Voice orchestration | Dograh | Real-time speech turns, interruption and call workflow |
+| Speech recognition | Deepgram Nova-3 | Transcription |
+| Voice LLM | Groq primary + Groq fallback | Live conversational reasoning |
+| Speech generation | Rumik Silk Mulberry via ESTARA bridge | Natural voice output |
+| Business backend | Python, FastAPI | Customer, property, sales and workflow rules |
+| Dashboard | Next.js static export | Sales and operations workspace |
+| Data | PostgreSQL / Supabase, pgvector, pg_trgm | Workspace-scoped business records and search |
 
-## Try it on your computer
+The ESTARA backend remains the system of record. Dograh calls authenticated ESTARA tools; it does not receive database credentials. Each client deployment and its infrastructure remain under that client's ownership.
 
-You need Docker and Python 3. Nothing is bought and no key is needed to look around.
+## Run locally
+
+You need Docker and Python 3.
 
 ```bash
 python scripts/start.py
 ```
 
-On first run, ESTARA creates private settings and prints the one-time owner password. The launcher
-then builds and starts the database, API, worker and dashboard, and waits for the API health check.
-On later runs, it reuses the existing settings. It does not reset your database or touch your
-separately running Dograh installation.
+On first run, the launcher creates private local settings and prints the one-time owner password. It starts the database, API, worker and dashboard, then waits for the API health check. It does not reset existing data or manage the separately running Dograh service.
 
-Open <http://localhost:3080/login>. The first start takes a few minutes while the fictional demo
-data loads. Without Docker, follow [docs/LOCAL_INSTALL.md](docs/LOCAL_INSTALL.md).
+Open <http://localhost:3080/login>. For setup details, see [docs/LOCAL_INSTALL.md](docs/LOCAL_INSTALL.md).
 
-To make it answer calls, open **Setup** in the dashboard and follow the ten steps, or read
-[docs/DOGRAH_SETUP.md](docs/DOGRAH_SETUP.md).
+## Connect live voice
 
-> **Before your first live call:** connect Dograh, Deepgram and Rumik Mulberry, then add two enabled Groq keys (primary and fallback). Follow the [Dograh setup guide](docs/DOGRAH_SETUP.md).
+Open **Setup** in the dashboard or follow [docs/DOGRAH_SETUP.md](docs/DOGRAH_SETUP.md). The live voice stack requires Dograh, Deepgram, Rumik Mulberry and two enabled Groq keys: primary and fallback.
 
-## What it will not do
+## Trust boundaries
 
-These hold in code and, where marked, in the database:
+- The agent must not invent prices, availability, dates, sizes, amenities, discounts, neighbourhood conditions or investment outcomes.
+- A sold unit or a unit with stale/unconfirmed pricing must not be presented as available.
+- ESTARA requests a site visit; the developer's authorised staff confirm it.
+- Customer and property data remain isolated by client workspace.
+- Recording is off by default and requires the configured consent flow.
+- The current product handles inbound calls; outbound calling is not included.
 
-- The agent has no facts of its own. Prices, availability and dates come only from lookups.
-- A unit that is sold, or whose price nobody confirmed recently, is never offered.
-- The AI can ask for a visit but cannot confirm one. *(database)*
-- One company can never read or change another's records. *(database)*
-- Calls are not recorded unless you switch it on, and then only when the caller agrees.
-- It never calls anyone. This version answers calls only.
+After a call, the transcript can be checked against available evidence and unsupported claims flagged. Post-call checking does not guarantee that every spoken answer was correct.
 
-After each call the transcript is checked against your records, and anything the agent said without
-support is flagged for correction. This finds mistakes; it cannot prevent every one.
+## Documentation
 
-## Guides
-
-| For | Read |
+| Area | Guide |
 | --- | --- |
-| Setting up a new client | [CLIENT_ONBOARDING_GUIDE.md](CLIENT_ONBOARDING_GUIDE.md) |
-| Salespeople and managers | [SALES_INTELLIGENCE_DASHBOARD_GUIDE.md](SALES_INTELLIGENCE_DASHBOARD_GUIDE.md) |
-| API keys, models and fallback | [LLM_PROVIDER_AND_KEY_MANAGEMENT.md](LLM_PROVIDER_AND_KEY_MANAGEMENT.md) |
-| Installing | [Local](docs/LOCAL_INSTALL.md), [Supabase](docs/SUPABASE_SETUP.md), [moving to a server](docs/DEPLOYMENT.md), [settings](docs/ENVIRONMENT_VARIABLES.md) |
-| Connecting | [Dograh](docs/DOGRAH_SETUP.md), [providers](docs/PROVIDER_CONFIGURATION.md), [telephone](docs/TELEPHONY_SETUP.md), [public address](docs/TUNNEL.md) |
-| Running it safely | [Security](docs/SECURITY.md), [privacy and retention](docs/PRIVACY_AND_RETENTION.md), [migrations and backups](docs/DATABASE_MIGRATIONS.md) |
-| When something is wrong | [Troubleshooting](docs/TROUBLESHOOTING.md) |
-| Before real customers | [Live-call checklist](docs/LIVE_CALL_CHECKLIST.md), [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) |
-| Developers | [Architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [CHANGELOG.md](CHANGELOG.md) |
-| Selling | [collateral/](collateral/): demo script, one-pager, and templates for the pilot agreement, DPA and privacy notice |
-| This delivery | [Implementation report](FINAL_IMPLEMENTATION_REPORT.md), [compliance matrix](REQUIREMENT_COMPLIANCE_MATRIX.md), [test report](TEST_REPORT.md) |
+| Product and sales operation | [Sales Intelligence Dashboard](SALES_INTELLIGENCE_DASHBOARD_GUIDE.md) |
+| Client onboarding | [Client onboarding](CLIENT_ONBOARDING_GUIDE.md) |
+| Voice setup and keys | [Dograh setup](docs/DOGRAH_SETUP.md), [LLM keys](LLM_PROVIDER_AND_KEY_MANAGEMENT.md) |
+| Installation and deployment | [Local install](docs/LOCAL_INSTALL.md), [deployment](docs/DEPLOYMENT.md), [environment variables](docs/ENVIRONMENT_VARIABLES.md) |
+| Security and privacy | [Security](docs/SECURITY.md), [privacy and retention](docs/PRIVACY_AND_RETENTION.md) |
+| Verification | [Live-call checklist](docs/LIVE_CALL_CHECKLIST.md), [test report](TEST_REPORT.md), [known limitations](KNOWN_LIMITATIONS.md) |
+| Engineering | [Architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md), [changelog](CHANGELOG.md) |
