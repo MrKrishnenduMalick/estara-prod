@@ -20,9 +20,13 @@ buyer is, what they want, what is holding them back, and what to do next.
 You need Docker and Python 3. Nothing is bought and no key is needed to look around.
 
 ```bash
-python3 scripts/setup.py          # makes the settings files and prints your sign-in
-docker compose up -d --build      # database, API, worker, dashboard
+python scripts/start.py
 ```
+
+On first run, ESTARA creates private settings and prints the one-time owner password. The launcher
+then builds and starts the database, API, worker and dashboard, and waits for the API health check.
+On later runs, it reuses the existing settings. It does not reset your database or touch your
+separately running Dograh installation.
 
 Open <http://localhost:3080/login>. The first start takes a few minutes while the fictional demo
 data loads. Without Docker, follow [docs/LOCAL_INSTALL.md](docs/LOCAL_INSTALL.md).
