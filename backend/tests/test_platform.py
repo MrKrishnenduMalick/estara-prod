@@ -58,6 +58,17 @@ async def test_demo_seed_is_blocked_in_production(seeded, env) -> None:  # noqa:
         await seed.seed_all(seeded)
 
 
+async def test_demo_delete_is_blocked_before_mutation_in_production(seeded, env) -> None:  # noqa: ANN001
+    from app.demo import seed
+
+    before = await seeded.scalar(select(func.count()).select_from(Property))
+    env(ENVIRONMENT="production")
+    with pytest.raises(RuntimeError, match="Demo data reset is disabled in production"):
+        await seed.delete_demo(seeded)
+    after = await seeded.scalar(select(func.count()).select_from(Property))
+    assert after == before
+
+
 # ---------------------------------------------------------------- sign-in
 
 
