@@ -73,6 +73,7 @@ class Requirements(ToolInput):
     )
     amenities: Names = Field(None, max_length=15, description="Must-have amenities")
     parking: Flag = Field(None, description="True if they need parking")
+    workplace: Text = Field(None, max_length=160, description="A workplace or regular destination and any stated distance limit, e.g. Salt Lake Sector V within 5 km; save only if the buyer mentions it")
 
     @model_validator(mode="before")
     @classmethod
