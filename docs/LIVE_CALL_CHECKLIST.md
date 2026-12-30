@@ -14,7 +14,7 @@ after the last change.
 | 1 | Call from Dograh's browser test | You hear Rumik clearly, at normal speed |
 | 2 | Interrupt the agent in mid-sentence, ten times | It stops at once. Measure from your first word to silence in Dograh's call trace; the plan's limit is **250 ms** |
 | 3 | Ask a question that needs a lookup, ten times | Note the time to the first word of the answer |
-| 4 | Stay on for 15 minutes | No cut or drop. Around 11 minutes it offers a person; near 15 it closes politely |
+| 4 | Stay on for 15 minutes, then repeat for 30 minutes | No cut or drop; context remains coherent. It does not push to end early and respects the configured safety ceiling |
 | 5 | Speak another language for a whole call, then use one English word | It stays in your language |
 
 ## B. A real phone call (D2, D3)
@@ -43,7 +43,7 @@ after the last change.
 
 | # | Do | Pass |
 | --- | --- | --- |
-| 18 | Turn the first Groq key off at Groq, then call | Gemini answers |
+| 18 | Make the primary Groq connection fail, then call | The configured second Groq connection answers |
 | 19 | Stop the ESTARA API in mid-call and ask for a price | The agent invents nothing |
 | 20 | Start it again | The call record arrives within a few minutes |
 
