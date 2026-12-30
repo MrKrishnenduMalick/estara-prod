@@ -56,7 +56,7 @@ def main() -> int:
                     print("Dashboard: http://localhost:3080/login")
                     print("API:       http://localhost:8080")
                     print("Dograh:    start your existing Dograh service separately, then connect it in Integrations.")
-                    print("Sign-in:   owner@estara-demo.com; password is in backend/.env as SEED_ADMIN_PASSWORD.")
+                    print("Sign-in:   owner email and password are configured in backend/.env (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD).")
                     return 0
         except (OSError, urllib.error.URLError):
             time.sleep(3)
