@@ -207,17 +207,16 @@ def stack_spec(
 
 
 async def model_setup(db: AsyncSession, api: Dograh, tts_token: str) -> dict[str, Any]:
-    """Create the locked voice stack as a named configuration in Dograh, from the keys saved
-    in ESTARA: Deepgram Nova-3, Groq with Gemini as fallback, and Rumik Mulberry through the
-    bridge (Dograh has no Rumik provider of its own)."""
+    """Create the voice stack in Dograh: Deepgram Nova-3, Groq primary and Groq fallback,
+    and Rumik Mulberry through the bridge (Dograh has no Rumik provider of its own)."""
     from sqlalchemy import select
 
     from app import secretbox
     from app.db import workspace_of
     from app.models import LlmKey
 
-    async def first(provider: str) -> str | None:
-        k = await db.scalar(
+    async def keys(provider: str) -> list[str]:
+        rows = await db.scalars(
             select(LlmKey)
             .where(
                 LlmKey.provider == provider,
@@ -225,20 +224,20 @@ async def model_setup(db: AsyncSession, api: Dograh, tts_token: str) -> dict[str
                 LlmKey.revoked_at.is_(None),
             )
             .order_by(LlmKey.priority, LlmKey.created_at)
-            .limit(1)
+            .limit(2)
         )
-        return secretbox.open_(k.secret_enc, workspace_of(db), "llm-key") if k else None
+        return [secretbox.open_(k.secret_enc, workspace_of(db), "llm-key") for k in rows]
 
     deepgram = await store.load(db, "deepgram")
     rumik = await store.load(db, "rumik")
-    groq, gemini = await first("groq"), await first("gemini")
+    groq_keys = await keys("groq")
     missing = [
         n
         for n, ok in (
             ("Deepgram", deepgram and deepgram.get("api_key")),
             ("Rumik", rumik and rumik.get("api_key")),
-            ("a Groq key", groq),
-            ("a Gemini key", gemini),
+            ("a Groq primary key", len(groq_keys) >= 1),
+            ("a second Groq fallback key", len(groq_keys) >= 2),
         )
         if not ok
     ]
@@ -267,8 +266,8 @@ async def model_setup(db: AsyncSession, api: Dograh, tts_token: str) -> dict[str
         return (await api.call("POST", "/model-connections/provider-connections", body))["uuid"]
 
     stt = await connect("Deepgram", "deepgram", deepgram["api_key"], {})
-    llm = await connect("Groq", "groq", groq, {})
-    back = await connect("Gemini", "google", gemini, {})
+    llm = await connect("Groq primary", "groq", groq_keys[0], {})
+    back = await connect("Groq fallback", "groq", groq_keys[1], {})
     tts = await connect(
         "Rumik voice", "speaches", tts_token, {"base_url": f"{base_url()}/api/voice/tts/v1"}
     )
@@ -295,16 +294,15 @@ async def model_setup(db: AsyncSession, api: Dograh, tts_token: str) -> dict[str
 
 
 async def _voice_models(db: AsyncSession) -> dict[str, str]:
-    """The first Groq and first Gemini model in the approved routing (the locked pair unless
-    an administrator approved a change)."""
+    """Return the approved Groq primary and fallback models."""
     from app.models import Setting
 
     row = await db.get(Setting, "llm_routing")
     routes = ((row.value or {}).get("routes") if row else None) or catalog.DEFAULT_ROUTES
-    pick = {r["provider"]: r["model"] for r in reversed(routes)}
+    groq_models = [r["model"] for r in routes if r["provider"] == "groq"]
     return {
-        "primary": pick.get("groq", catalog.LOCKED_PRIMARY["model"]),
-        "fallback": pick.get("gemini", catalog.LOCKED_FALLBACK["model"]),
+        "primary": groq_models[0] if groq_models else catalog.LOCKED_PRIMARY["model"],
+        "fallback": groq_models[1] if len(groq_models) > 1 else catalog.LOCKED_FALLBACK["model"],
     }
 
 
