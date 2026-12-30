@@ -865,6 +865,29 @@ async def test_workplace_context_is_saved_and_returned_for_matching(
     assert criteria.workplace == ("Salt Lake Sector V", 5.0, "strong")
 
 
+async def test_family_size_reaches_property_matching(client, phone, seeded) -> None:  # noqa: ANN001
+    await phone.ring("6002")
+    out = await phone.use("create_or_update_lead", "6002", family_size=5, purpose="family_home")
+    lead = await seeded.get(Lead, uuid.UUID(out["lead_id"]))
+    from app.crm import service as crm
+
+    buyer = await crm.buyer_for(seeded, lead)
+    assert buyer.family_size == 5
+    assert buyer.purpose == "family_home"
+
+
+async def test_only_explicit_corrections_replace_existing_locations(phone, seeded) -> None:  # noqa: ANN001
+    await phone.ring("6003")
+    await phone.use("search_units", "6003", city="Kolkata")
+    await phone.use("search_units", "6003", city="Delhi")
+    lead = await seeded.scalar(select(Lead).where(Lead.phone == CALLER))
+    from app.crm import service as crm
+
+    assert set(crm.prefs(lead).cities) == {"Kolkata", "Delhi"}
+    await phone.use("search_units", "6003", city="Mumbai", correction=True)
+    assert crm.prefs(lead).cities == ["Mumbai"]
+
+
 # ---------------------------------------------------------------- setting Dograh up
 
 
