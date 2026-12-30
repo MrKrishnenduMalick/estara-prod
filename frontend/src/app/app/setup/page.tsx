@@ -19,7 +19,7 @@ const WHERE: Record<string, [string, string]> = {
 const WHY: Record<string, string> = {
   company: "Your company name, country, time zone and the greeting callers hear.",
   address: "An https address where Dograh can reach this server.",
-  keys: "Groq answers first; Gemini takes over when Groq cannot.",
+  keys: "Groq answers first; a second Groq key is used if the first one fails.",
   voice: "Deepgram listens. Rumik speaks.",
   dograh: "Dograh answers the phone and uses ESTARA for every fact.",
   number: "The number your customers call. Add the same number in Dograh.",
