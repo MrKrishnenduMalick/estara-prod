@@ -67,7 +67,7 @@ class Settings(BaseSettings):
 
     # Call policy (locked plan, section 7)
     max_call_seconds: int = Field(default=1800, ge=60, le=3600)
-    handover_offer_seconds: int = Field(default=1740, ge=60, le=3600)
+    handover_offer_seconds: int = Field(default=1500, ge=60, le=3600)
     voice_calls_per_day: int = 200
     voice_calls_per_ip_hour: int = 6
     tool_calls_per_minute: int = Field(default=60, ge=5, le=1000)
