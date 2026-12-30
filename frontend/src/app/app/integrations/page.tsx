@@ -88,7 +88,7 @@ function DograhPanel({ s, reload }: { s: Service; reload: () => void }) {
       <p className="small">ESTARA creates the agent in your Dograh: its instructions, eight lookups, voice, and the report it sends after each call. Run it again after you change the greeting, the voice, a key or your public address.</p>
       <div className="row">
         <button className="btn primary" disabled={!connected || !!a.busy} onClick={() => setup(true)}>{a.busy === "setup" ? "Setting up…" : st.data?.workflow_id ? "Set up the agent again" : "Set up the agent"}</button>
-        {!connected && <span className="small muted">Connect Dograh, Deepgram and Rumik, and <Link href="/app/keys/">add your Groq and Gemini keys</Link> first.</span>}
+        {!connected && <span className="small muted">Connect Dograh, Deepgram and Rumik, and <Link href="/app/keys/">add two Groq keys (primary and fallback)</Link> first.</span>}
       </div>
       <Msg m={a.msg} />
       {steps && <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>{steps.map((x) => <li key={x.step}>{x.step}: {x.detail || "done"}</li>)}</ul>}
