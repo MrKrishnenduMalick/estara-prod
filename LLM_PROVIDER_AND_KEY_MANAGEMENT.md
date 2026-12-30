@@ -50,12 +50,12 @@ can be read again later.
 
 **API keys > Recent requests** shows every request and what was tried.
 
-## Live calls are different
+## Live calls
 
-During a call Dograh talks to the models directly, to keep the delay short. ESTARA gives it your **first
-Groq key and first Gemini key**, and Dograh changes to Gemini if Groq fails. Your other keys are for
-ESTARA's own work, such as reading finished calls. After you change the first key, set up the agent
-again.
+During a call Dograh talks to the models directly to keep the delay short. ESTARA provisions the
+first two enabled Groq keys: the first is primary and the second is fallback. The rest of your saved
+keys remain available to ESTARA's own non-voice features. After changing either voice key or the
+model routing, set up the agent again.
 
 ## Other providers
 
