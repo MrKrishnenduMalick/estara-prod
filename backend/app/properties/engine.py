@@ -394,6 +394,7 @@ class Buyer:
     area_min: Decimal | None = None
     area_unit: str = "sqft"
     timeline_months: int | None = None
+    family_size: int | None = None
     # From buyer memory (app/memory/service.py): what must not be compromised.
     mandatory: set[str] = field(default_factory=set)  # location bedrooms property_type budget
     proximity: list[tuple[str, float, str]] = field(default_factory=list)  # key, km, priority
