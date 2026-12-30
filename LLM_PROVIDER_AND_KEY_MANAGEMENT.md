@@ -1,26 +1,14 @@
 # Language models and API keys
 
-## A decision is needed about Groq
+## Live voice model setup
 
-The approved models are **Groq Llama 3.3 70B** first and **Gemini** as backup, and that is how ESTARA
-is set. On 16 August 2026 Groq
-[shut down](https://console.groq.com/docs/deprecations) `llama-3.3-70b-versatile` for free and
-developer accounts. Accounts with a committed-spend contract keep it.
+ESTARA's Dograh voice stack uses **Groq for both the primary and fallback LLM connections**. Add two
+enabled Groq keys in **API keys**. Dograh receives the first two enabled keys in priority order;
+the first is primary and the second is fallback. Both keys should be valid for the selected Groq
+models. After changing either key or the model routing, run **Integrations > Set up the agent again**.
 
-ESTARA did not replace it by itself. With an ordinary Groq account, Groq refuses the request and Gemini
-answers. **API keys** shows a notice until you decide:
-
-| Option | Effect |
-| --- | --- |
-| Get a Groq contract that includes the model | Nothing changes |
-| Approve `openai/gpt-oss-120b`, Groq's own suggestion | Same provider and keys. Test its tone and languages on calls first |
-| Make Gemini first | One provider only, unless you add another as backup |
-
-To change: **API keys > Which model answers**, pick the model, confirm. Your name is recorded. Then
-**Integrations > Set up the agent**, so live calls use it too.
-
-The plan names "Gemini" without a version. The default is `gemini-3.8-flash`; it can be changed in the
-same place.
+Other providers, including Gemini, remain available for ESTARA's non-voice LLM features when
+configured, but Gemini is not the Dograh voice fallback in this setup.
 
 ## Adding and managing keys
 
