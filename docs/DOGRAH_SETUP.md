@@ -48,7 +48,7 @@ In Dograh: **Settings > API Keys**, create a key. In ESTARA:
 
 1. **Integrations > Dograh > Connect**: address and key. It should say Connected.
 2. **Integrations > Deepgram** and **Rumik Silk Mulberry**: their keys.
-3. **API keys**: at least one Groq key and one Gemini key.
+3. **API keys**: two enabled Groq keys—one primary and one fallback.
 4. **Integrations > Set up the agent**.
 
 This creates or updates, in Dograh:
@@ -57,7 +57,7 @@ This creates or updates, in Dograh:
 | --- | --- |
 | Credential | `ESTARA` (a token that works only for this company) |
 | Tools | the eight lookups, `end_call`, and `transfer_to_sales` if a transfer number is set |
-| Model connections and setup | `ESTARA Deepgram`, `Groq`, `Gemini`, `Rumik voice`, `voice stack` |
+| Model connections and setup | `ESTARA Deepgram`, `Groq primary`, `Groq fallback`, `Rumik voice`, `voice stack` |
 | Agent | `ESTARA <company>`: instructions, greeting, look-up before the call, report after it, 16-minute limit |
 
 Dograh checks each provider key when it is saved, so a wrong key is reported here.
