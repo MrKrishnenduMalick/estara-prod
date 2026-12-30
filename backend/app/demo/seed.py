@@ -604,6 +604,10 @@ async def seed_knowledge(db: AsyncSession, folder: Path | None = None) -> int:
 
 
 async def seed_all(db: AsyncSession, *, crm_history: bool = True) -> dict[str, Any]:
+    # Demo accounts use shared fictional credentials and must never be seeded into a
+    # production deployment, even if an old workspace is still marked as demo.
+    if get_settings().environment == "production" and workspace.is_demo():
+        raise RuntimeError("Demo data seeding is disabled in production")
     await defaults.ensure(db)
     notes = await ensure_people(db)
     await ensure_settings(db)
