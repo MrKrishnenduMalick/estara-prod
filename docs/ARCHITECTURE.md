@@ -5,7 +5,7 @@ Buyer's phone
    |
 Telephone provider (Twilio, Telnyx, Vobiz or a local one)
    |
-Dograh ............ audio, turn-taking, interruption; Deepgram, Groq/Gemini, Rumik
+Dograh ............ audio, turn-taking, interruption; Deepgram, Groq primary/fallback, Rumik
    |                (Rumik through ESTARA's voice bridge, see below)
    |  https, with a token for one company
    v
