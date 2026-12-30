@@ -599,12 +599,23 @@ def compliance(p: Property, b: Buyer) -> dict[str, Any]:
             f"{p.parking} parking space(s)" if p.parking is not None else "parking not recorded",
             b.features["parking"],
         )
-    if b.workplace and p.latitude is not None and p.longitude is not None:
+    if b.workplace:
         name, wlat, wlon, km, priority = b.workplace
-        d = _km(float(p.latitude), float(p.longitude), wlat, wlon)
-        check(
-            f"within {km:g} km of {name}", d <= km, f"{d:.1f} km straight line to {name}", priority
-        )
+        if p.latitude is not None and p.longitude is not None:
+            d = _km(float(p.latitude), float(p.longitude), wlat, wlon)
+            check(
+                f"within {km:g} km of {name}",
+                d <= km,
+                f"{d:.1f} km straight line to {name}",
+                priority,
+            )
+        else:
+            check(
+                f"within {km:g} km of {name}",
+                None,
+                "property coordinates are not verified",
+                priority,
+            )
     for a in b.must_have:
         ok = a.lower() in " ".join(p.amenities).lower()
         check(f"has {a}", ok or None, "listed" if ok else f"{a} is not listed", "mandatory")
