@@ -1,49 +1,33 @@
-# Known limitations
+# Known limitations and production gates
 
-## Not tested, because it needs your accounts
+These are explicit limits, not claims that the product has already passed production validation.
 
-| What | What was done instead |
+## Real-world validation still required
+
+| Area | Required evidence |
 | --- | --- |
-| A phone call; sound, delay, interruption (limit 250 ms), 15 minutes without a drop | Nothing can replace this. Use [the checklist](docs/LIVE_CALL_CHECKLIST.md) |
-| Real Deepgram, Groq, Gemini, OpenAI, Rumik, Twilio, Telnyx, Vobiz, WhatsApp and email accounts | Local stand-ins written from each provider's documentation |
-| A live Supabase project | PostgreSQL 16 with the same rules, and simulated sign-in tokens |
-| Docker images | Files checked for syntax only: Docker Hub could not be reached. CI builds them on your first push |
-| A public tunnel, Cloudflare rules, a server | Instructions only |
-| How well a real model reads a call | The code around it was tested with prepared answers. Review the first 50 real calls by hand |
+| Voice quality and latency | Real calls with each supported language, accent and device/network condition |
+| Long conversations | Sustained 15–30 minute calls, interruption, recovery and context continuity |
+| Conversational sales quality | Human-reviewed calls scored for listening, relevance, accuracy, objection handling and customer experience |
+| Property truthfulness | Tests against changing inventory, stale prices, unavailable units and conflicting documents |
+| Customer context | Repeat-call tests covering corrections, changed budgets, preferences and consent |
+| Scale and reliability | Concurrent-call, provider-failure, webhook-retry, database and worker recovery tests |
+| Business outcomes | Qualified lead rate, site-visit request rate, confirmed visit rate and reasons for drop-off |
 
-Dograh itself **was** run (1.55.0): its own code accepted the set-up, made all eight lookups and
-delivered the call report, without audio.
+## Known architecture boundaries
 
-## Decisions and limits you should know
+1. Dograh orchestrates the live voice conversation. ESTARA remains the business system of record and exposes authenticated tools; database credentials must never be given to Dograh.
+2. Rumik Mulberry speech is served through the ESTARA bridge. If the bridge or its host is unavailable, speech generation may fail.
+3. Live voice uses the first two enabled Groq keys in priority order. This is one primary and one fallback connection, not unlimited parallel capacity.
+4. The transcript evidence check is post-call. It can flag unsupported claims but cannot guarantee that every spoken statement was correct before it was heard.
+5. Dograh webhook authentication relies on the configured bearer credential over HTTPS; verify the exact deployment security settings.
+6. A missed call that never reaches Dograh cannot be represented as an ESTARA lead unless another channel captures it.
+7. Outbound autonomous calling, guaranteed sales outcomes and automatic legal/financial advice are not product claims.
 
-1. **Groq shut down the approved model** for ordinary accounts. Until you choose, Gemini answers. See
-   [the key guide](LLM_PROVIDER_AND_KEY_MANAGEMENT.md).
-2. **Dograh has no built-in Rumik.** ESTARA translates between them, so speech passes through the ESTARA
-   server. If that server stops, the agent cannot speak.
-3. **Live calls use one key for each provider.** Changing among ten keys works for ESTARA's own tasks,
-   not in the middle of a call.
-4. **The fact check of live speech happens after the call.** During a call, the instructions and the
-   lookups are the protection. This is the plan's own three-layer design; it lowers the risk, and cannot
-   make a wrong sentence impossible.
-5. **Dograh records unless told not to.** Set `ENABLE_CALL_RECORDING_UPLOAD=false` when recording is
-   off, and a deletion rule on its storage when on. ESTARA cannot do this for you.
-6. **Dograh does not sign its webhooks.** A secret token over https is the proof instead.
-7. **Changing telephone provider in an emergency is manual.**
-8. **Missed calls that never reach Dograh** are not in ESTARA's figures.
+## Required before production
 
-## Not included
-
-- Automatic outbound calls, marketing attribution, invoicing, mobile apps: outside the plan.
-- A button to export or delete one person's data; an operator does it.
-- Reading email replies; a person records an opt-out received by email.
-- Buying numbers, creating accounts or submitting WhatsApp templates.
-- A message to the customer when staff confirm a visit.
-- Provider bills or remaining credit.
-
-## Needs people
-
-- A lawyer for each country: greeting, consent, messages, agreements. The templates are not legal
-  advice.
-- An independent security test before large-scale use.
-- Native speakers to judge the voice and answers in each language.
-- A trademark check of the public name.
+- Validate local privacy, recording consent, AI disclosure and commercial communication rules for each market with qualified counsel.
+- Run independent security testing.
+- Validate native-language conversation quality with native speakers.
+- Test the full customer-owned deployment and backup/restore process.
+- Measure real concurrency, provider costs, call completion and sales conversion before publishing performance claims.
