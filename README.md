@@ -34,9 +34,7 @@ data loads. Without Docker, follow [docs/LOCAL_INSTALL.md](docs/LOCAL_INSTALL.md
 To make it answer calls, open **Setup** in the dashboard and follow the ten steps, or read
 [docs/DOGRAH_SETUP.md](docs/DOGRAH_SETUP.md).
 
-> **Decide this before your first call.** For live calls, add two enabled Groq keys: the first is primary and the second is the fallback. The
-> voice stack uses Deepgram for listening and Rumik Mulberry for speaking. See
-> [Dograh setup](docs/DOGRAH_SETUP.md).
+> **Before your first live call:** connect Dograh, Deepgram and Rumik Mulberry, then add two enabled Groq keys (primary and fallback). Follow the [Dograh setup guide](docs/DOGRAH_SETUP.md).
 
 ## What it will not do
 
