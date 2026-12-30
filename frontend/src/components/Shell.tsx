@@ -63,14 +63,14 @@ export default function Shell({ title, actions, children }: { title: string; act
             const items = allowed(g.items);
             return items.length > 0 && (
               <div key={i}>
-                {g.group && <div className="nav-group">{g.group}</div>}
+                {g.group && <div className="nav-group">{g.group === "Administration" && me.workspace?.is_demo ? "Developer + Demo" : g.group}</div>}
                 {items.map(link)}
               </div>
             );
           })}
           {advanced.length > 0 && (
             <details className="nav-advanced" open={advanced.some(([h]) => active(path, h)) || undefined}>
-              <summary>Advanced</summary>
+              <summary>{me.workspace?.is_demo ? "Developer + Demo tools" : "Advanced"}</summary>
               {advanced.map(link)}
             </details>
           )}
