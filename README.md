@@ -9,7 +9,7 @@ buyer is, what they want, what is holding them back, and what to do next.
 
 | Part | Technology | Job |
 | --- | --- | --- |
-| Voice | Dograh with Deepgram Nova-3, Groq (Gemini as backup) and Rumik Silk Mulberry | Hears, speaks, takes turns |
+| Voice | Dograh with Deepgram Nova-3, Groq (primary and fallback) and Rumik Silk Mulberry | Hears, speaks, takes turns |
 | `backend/` | Python, FastAPI | Every fact, decision, record and permission |
 | `frontend/` | Next.js, exported as static files | The dashboard and a public demo page |
 | Database | PostgreSQL (Supabase) with pgvector and pg_trgm | Records, kept apart for each company by the database itself |
@@ -32,7 +32,7 @@ To make it answer calls, open **Setup** in the dashboard and follow the ten step
 
 > **Decide this before your first call.** Groq shut down Llama 3.3 70B for free and developer
 > accounts on 16 August 2026. ESTARA keeps it as the approved first choice, warns you in the
-> dashboard, and uses Gemini when Groq refuses it. Choosing a replacement needs your approval in
+> dashboard, and uses a second Groq key when the primary key fails. Choosing a replacement needs your approval in
 > **API keys**. See [LLM_PROVIDER_AND_KEY_MANAGEMENT.md](LLM_PROVIDER_AND_KEY_MANAGEMENT.md).
 
 ## What it will not do
