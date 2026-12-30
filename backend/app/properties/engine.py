@@ -722,11 +722,11 @@ def _score(p: Property, b: Buyer, medians: dict) -> tuple[int, list[str], bool]:
             if months > b.timeline_months + 6:
                 pts -= 12
     if b.workplace and p.latitude is not None and p.longitude is not None:
-        name, wlat, wlon, _km_limit, _pr = b.workplace
+        name, wlat, wlon, km_limit, _pr = b.workplace
         d = _km(float(p.latitude), float(p.longitude), wlat, wlon)
         pts += max(0, int(12 - d))  # closer to work scores higher, on a sliding scale
-        if d <= 5:
-            why.append(f"about {d:.1f} km from {name}")
+        if d <= km_limit:
+            why.append(f"about {d:.1f} km from {name}, within your {km_limit:g} km preference")
     med = medians.get((p.city, p.locality, p.area_unit))
     ppa = price_per_area(p)
     if med and ppa and ppa < med * Decimal("0.95"):
