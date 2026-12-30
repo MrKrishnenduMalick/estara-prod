@@ -278,6 +278,8 @@ async def _hard_needs(
             await memory.withdraw(ctx.db, lead, "parking")
     if a.min_area and "min_area" not in skip:
         await keep("min_area", f"{a.min_area:g} sq ft")
+    if a.workplace and "workplace" not in skip:
+        await keep("workplace", a.workplace, priority="strong")
     for x in a.amenities or []:
         if "amenities" not in skip:
             await keep("amenity", x)
@@ -445,6 +447,7 @@ _MEMORY_ONLY = {
     "previous_searches": "previous_searches",
     "competitor_projects": "competitor",
     "other_needs": "other",
+    "workplace": "workplace",
 }
 _GUESS_KEYS = {  # tool field -> memory key, for things the model inferred
     "city": "location",
