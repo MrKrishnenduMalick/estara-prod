@@ -8,10 +8,13 @@ uses 3010, 8000, 5432, 6379 and 9000.
 You need Docker Desktop (or Docker Engine with Compose) and Python 3.
 
 ```bash
-python3 scripts/setup.py
-docker compose up -d --build
-docker compose logs -f api        # wait for "Uvicorn running"; the first start loads demo data
+python scripts/start.py
 ```
+
+The launcher creates the local settings on first run, starts the database, API, worker and dashboard,
+and waits for the API health check. It never overwrites existing settings or resets the database.
+Keep the one-time owner password printed on first run in a password manager. Dograh remains a
+separate service and is connected later from **Integrations**.
 
 Open <http://localhost:3080/login> and use the address and password that `setup.py` printed (also in
 `backend/.env`, `SEED_ADMIN_PASSWORD`). As an administrator you are asked to set up two-step sign-in
