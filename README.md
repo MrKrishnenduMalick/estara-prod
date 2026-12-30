@@ -30,10 +30,9 @@ data loads. Without Docker, follow [docs/LOCAL_INSTALL.md](docs/LOCAL_INSTALL.md
 To make it answer calls, open **Setup** in the dashboard and follow the ten steps, or read
 [docs/DOGRAH_SETUP.md](docs/DOGRAH_SETUP.md).
 
-> **Decide this before your first call.** Groq shut down Llama 3.3 70B for free and developer
-> accounts on 16 August 2026. ESTARA keeps it as the approved first choice, warns you in the
-> dashboard, and uses a second Groq key when the primary key fails. Choosing a replacement needs your approval in
-> **API keys**. See [LLM_PROVIDER_AND_KEY_MANAGEMENT.md](LLM_PROVIDER_AND_KEY_MANAGEMENT.md).
+> **Decide this before your first call.** For live calls, add two enabled Groq keys: the first is primary and the second is the fallback. The
+> voice stack uses Deepgram for listening and Rumik Mulberry for speaking. See
+> [Dograh setup](docs/DOGRAH_SETUP.md).
 
 ## What it will not do
 
