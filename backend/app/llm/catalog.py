@@ -1,10 +1,4 @@
-"""Providers, the locked default route, and what each model can do.
-
-The locked plan names Groq Llama 3.3 70B with Gemini as fallback, and that is the default
-route here. Groq shut that model down for free and developer accounts on 16 August 2026
-(console.groq.com/docs/deprecations); committed-spend enterprise accounts keep it. ESTARA
-does not swap it silently: the gateway reports it as unavailable, uses the fallback, and the
-dashboard asks an administrator to approve a replacement."""
+"""Providers, the locked Groq-only default route, and model capabilities."""
 
 from __future__ import annotations
 
@@ -56,8 +50,8 @@ PROVIDERS: dict[str, Provider] = {
         "",
     ),
 }
-LOCKED_PRIMARY = {"provider": "groq", "model": "llama-3.3-70b-versatile"}
-LOCKED_FALLBACK = {"provider": "gemini", "model": "gemini-3.8-flash"}
+LOCKED_PRIMARY = {"provider": "groq", "model": "openai/gpt-oss-120b"}
+LOCKED_FALLBACK = {"provider": "groq", "model": "openai/gpt-oss-20b"}
 DEFAULT_ROUTES = [LOCKED_PRIMARY, LOCKED_FALLBACK]
 
 
@@ -85,7 +79,7 @@ RETIRED = {
     "openai/gpt-oss-120b.",
 }
 SUGGESTED = {
-    "groq": ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+    "groq": ["openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     "gemini": ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"],
     "openai": [],
     "custom": [],
