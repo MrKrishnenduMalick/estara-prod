@@ -1,60 +1,43 @@
-# Final implementation report
+# ESTARA product and implementation status
 
-ESTARA 2.1.0, built from `updated-estara-main.zip` to the *Final Locked Plan v2.1*.
+## Product definition
 
-## Where it stands
+**ESTARA is an Autonomous Real Estate Sales Department.** It is intended to manage the customer journey from the first enquiry through understanding, verified property matching, contextual sales conversations, objection handling, follow-up and qualified site-visit requests.
 
-The software is complete for the plan's V1 scope and its automated tests pass without your
-accounts. It is ready for you to connect and try. It is **not** yet proven for real customers: nobody has
-spoken to it on a phone.
+The product is not defined as a CRM or a scripted voice agent. The CRM and voice channel support the sales system; they are not the product's full value.
 
-- [Requirement by requirement](REQUIREMENT_COMPLIANCE_MATRIX.md)
-- [Tests and results](TEST_REPORT.md)
-- [Known limitations](KNOWN_LIMITATIONS.md)
+## Required customer experience
 
-## Decisions for you
+- Conversations are generated from the customer's words and context, not a fixed script or question sequence.
+- The agent understands the buyer's purpose, budget, location, profession where relevant, commute, household needs, timing, preferences and concerns.
+- It connects details across a conversation and across returning calls.
+- It explains property fit and trade-offs using verified project and unit data.
+- It explores a higher budget only with the customer's permission and a defensible value comparison.
+- It can sustain a detailed conversation when useful, without stretching a short enquiry or rushing an interested buyer.
+- It respects the caller's autonomy and hands off legal, negotiation, complaint and unverified matters to authorised staff.
 
-1. **Groq model.** Groq closed Llama 3.3 70B to ordinary accounts on 16 August 2026. It is still the
-   configured first model, as the plan says, so Gemini will answer. Choose: a Groq contract, or approve a
-   replacement ([options](LLM_PROVIDER_AND_KEY_MANAGEMENT.md#a-decision-is-needed-about-groq)).
-2. **Recording.** Off in ESTARA. Dograh stores audio by default, so switch that off too
-   ([how](docs/DOGRAH_SETUP.md#1-start-dograh)).
+## Engineering architecture
 
-## What was built
-
-| Area | Result |
+| Layer | Current direction |
 | --- | --- |
-| Voice | ESTARA creates its agent in Dograh; eight tools; caller recognised before the first word; call report; Rumik connected through a bridge |
-| Truth | Facts only from current inventory or approved documents; every transcript checked afterwards |
-| Intelligence | Requirements with their certainty, readiness with reasons, concerns in the customer's words, matches and rejections, suggested actions, journey |
-| Models | Any number of keys, order, health, fallback, tracing |
-| CRM | Contacts, leads, pipeline, deals, tasks, visits, messages with permission, recordings |
-| Clients | Separate workspaces, setup guide, connection tests, activation list |
-| Security | Forced row security, restricted role, two-step sign-in, encrypted credentials, audit log |
+| Voice orchestration | Dograh |
+| STT | Deepgram Nova-3 |
+| Live voice LLM | Groq primary and Groq fallback |
+| TTS | Rumik Silk Mulberry through the ESTARA bridge |
+| Business and sales logic | ESTARA FastAPI backend |
+| System of record | Client workspace database |
+| Operations | Dashboard, worker, audit and monitoring |
 
-## What happened to the original
+Each client's production services, credentials, billing, database, storage and deployment must remain under that client's ownership. No shared VPS model is introduced.
 
-| | |
-| --- | --- |
-| **Kept** | Document search, matching, scoring, answer validation, distance logic, demo data, dashboard design |
-| **Improved** | Imports, visits, call and customer pages, analytics, team, sign-in, worker |
-| **Replaced** | Vapi by Dograh; single company by workspaces; one model key by the gateway |
-| **Added** | Everything marked "Added" in the [changelog](CHANGELOG.md) |
-| **Removed** | Vapi code and documents, Render files, outdated reports |
+## Current implementation facts
 
-In files: 107 created, 97 modified or moved, 37 removed. All of them are in
-[docs/FILES_CHANGED.md](docs/FILES_CHANGED.md).
+The repository contains inbound voice provisioning, eight authenticated sales tools, customer and lead records, property search, concern logging, callback and site-visit request workflows, workspace isolation and a dashboard. These are code-level capabilities; they do not by themselves prove human-level sales quality or production readiness.
 
-Largest pieces of new work: `backend/app/dograh`, `llm`, `providers`, `intel`, `recordings`, `followups`,
-`voice/tts_bridge.py`, `provision.py`, `dbguard.py`; migration `0007_dograh_multi_client.py`; dashboard
-pages for setup, keys, integrations, recordings, transcripts, deals, projects and follow-ups.
+The live voice setup requires two enabled Groq keys. The primary and fallback models are configured in the Groq route catalog. Gemini is not the live voice fallback.
 
-The original ZIP was not changed.
+## Verification status
 
-## Next steps
+The previously committed [test report](TEST_REPORT.md) records a historical test run. The current changes must be judged by the GitHub Actions run for the latest commit and, separately, by real-provider and real-phone testing. No real call quality, 15–30 minute conversation stability, sales conversion uplift or production SLA is claimed until measured.
 
-1. Run the demo on your computer ([README](README.md)).
-2. Decide about Groq, open the provider accounts, connect Dograh.
-3. Work through the [live-call checklist](docs/LIVE_CALL_CHECKLIST.md), sections A and B first: that is
-   where the remaining risk is.
-4. Give the templates in [collateral/](collateral/) to a lawyer.
+See [known limitations](KNOWN_LIMITATIONS.md) and the [live-call checklist](docs/LIVE_CALL_CHECKLIST.md) before connecting real customers.
