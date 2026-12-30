@@ -640,6 +640,10 @@ async def seed_all(db: AsyncSession, *, crm_history: bool = True) -> dict[str, A
 
 
 async def delete_demo(db: AsyncSession) -> None:
+    # Guard deletion itself, not only the subsequent re-seed. A reset must fail closed
+    # before touching recordings or client data in a production deployment.
+    if get_settings().environment == "production":
+        raise RuntimeError("Demo data reset is disabled in production")
     from app.recordings import service as recordings
 
     for r in await db.scalars(
