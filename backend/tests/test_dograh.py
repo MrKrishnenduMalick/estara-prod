@@ -835,21 +835,32 @@ async def test_without_a_model_the_record_is_still_built(phone, seeded, dograh) 
     assert await seeded.scalar(select(func.count()).select_from(RecommendedAction)) >= 2
 
 
-async def test_workplace_context_is_saved_and_returned_for_matching(client, phone, seeded) -> None:  # noqa: ANN001
+async def test_workplace_context_is_saved_and_returned_for_matching(
+    client, phone, seeded
+) -> None:  # noqa: ANN001
     """A buyer's regular workplace is a useful preference, not an inferred fact or hard constraint."""
     await phone.ring("work-1")
-    out = await phone.use("create_or_update_lead", "work-1", workplace="Salt Lake Sector V within 5 km")
+    out = await phone.use(
+        "create_or_update_lead",
+        "work-1",
+        workplace="Salt Lake Sector V within 5 km",
+    )
     assert out["status"] == "ok"
     lead_id = uuid.UUID(out["lead_id"])
-    rows = list(await seeded.scalars(select(BuyerRequirement).where(
-        BuyerRequirement.lead_id == lead_id,
-        BuyerRequirement.key == "workplace",
-        BuyerRequirement.status == "active",
-    )))
+    rows = list(
+        await seeded.scalars(
+            select(BuyerRequirement).where(
+                BuyerRequirement.lead_id == lead_id,
+                BuyerRequirement.key == "workplace",
+                BuyerRequirement.status == "active",
+            )
+        )
+    )
     assert len(rows) == 1
     assert rows[0].value == "Salt Lake Sector V within 5 km"
     assert rows[0].priority == "strong" and rows[0].source == "explicit"
     from app.memory import service as memory
+
     criteria = memory.criteria(await memory.active(seeded, lead_id))
     assert criteria.workplace == ("Salt Lake Sector V", 5.0, "strong")
 
