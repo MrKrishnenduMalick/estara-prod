@@ -52,6 +52,7 @@ def buyer_of(lead: Lead) -> Buyer:
         area_min=p.area_min,
         area_unit=p.area_unit or "sqft",
         timeline_months=p.timeline_months,
+        family_size=p.family_size,
     )
 
 
