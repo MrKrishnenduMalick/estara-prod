@@ -289,7 +289,7 @@ async def _hard_needs(
 async def search_units(ctx: ToolContext, a: C.SearchUnits) -> Result:
     lead = await ctx.lead()
     before = T._snapshot(lead)
-    T._merge_search_args(lead, _profile_args(a), correction=True)
+    T._merge_search_args(lead, _profile_args(a), correction=a.correction is True)
     prefs = crm.prefs(lead)
     unclear = await _hard_needs(ctx, lead, a, set())
     if a.budget and "budget" not in unclear:
