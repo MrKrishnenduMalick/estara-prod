@@ -235,6 +235,9 @@ def _merge_search_args(lead: Lead, a: dict[str, Any], *, correction: bool = Fals
             p.localities = []
         if a.get("property_type") in vocab.PROPERTY_TYPES:
             p.property_types = []
+        if a.get("amenities"):
+            # An explicit correction replaces the earlier amenity shortlist.
+            p.amenities = []
     if a.get("city"):
         p.cities = sorted({*p.cities, str(a["city"]).strip().title()})
         changed.append("city")
