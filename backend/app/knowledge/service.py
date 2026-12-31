@@ -283,13 +283,26 @@ def _match(term: str, terms: dict[str, Any]) -> str | None:
     return None
 
 
+def _synonym_values(term: str) -> list[str]:
+    """Resolve synonym keys across inflections (e.g. viewing/viewings)."""
+    normalized = {term}
+    first = stem(term)
+    normalized.add(first)
+    normalized.add(stem(first))
+    return [
+        stem(syn)
+        for key, values in SYNONYMS.items()
+        if key in normalized or stem(key) in normalized or stem(stem(key)) in normalized
+        for syn in values
+    ]
+
+
 def rewrite(question: str) -> tuple[list[str], list[str]]:
     """(content terms, expanded terms). Content terms are what a passage must cover."""
     base = [t for t in tokens(question) if t not in FILLER]
     expanded = list(base)
     for w in re.findall(r"[a-z0-9]+", question.lower()):
-        for syn in SYNONYMS.get(w, []):
-            expanded.append(stem(syn))
+        expanded.extend(_synonym_values(w))
     return list(dict.fromkeys(base)), list(dict.fromkeys(expanded))
 
 
@@ -676,7 +689,7 @@ async def search(
 
 
 def _syns(t: str) -> list[str]:
-    return [stem(s) for k, v in SYNONYMS.items() if stem(k) == t for s in v]
+    return _synonym_values(t)
 
 
 def _property_facts(p: Property) -> dict[str, Any]:
