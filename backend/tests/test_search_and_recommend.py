@@ -166,6 +166,7 @@ def test_unit_names_are_speakable() -> None:
     assert engine.say_name("Aurora Acres Unit 63, plot") == "Aurora Acres Unit 63, plot"
 
 
+
 async def test_recommendations_explain_fit_tradeoffs_and_source_evidence(seeded) -> None:  # noqa: ANN001
     buyer = engine.Buyer(
         cities=["Kolkata"],
@@ -195,4 +196,3 @@ async def test_recommendations_explain_fit_tradeoffs_and_source_evidence(seeded)
         assert result["why_it_fits"]
         assert "closest available match" not in result["why_it_fits"]
         assert analysis["preferences_not_met"] == result.get("preferences_not_met", [])
-
