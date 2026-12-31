@@ -78,7 +78,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: web, path: web }
       - run: pip install -e backend
-      - run: (cd backend && ./start.sh > /tmp/api.log 2>&1 &) && python -m http.server 3080 -d web > /dev/null 2>&1 &
+      - run: (cd backend && bash ./start.sh > /tmp/api.log 2>&1 &) && python -m http.server 3080 -d web > /dev/null 2>&1 &
       - run: timeout 300 sh -c 'until curl -sf http://localhost:8080/api/health; do sleep 3; done'
       - run: npm install && npx playwright install --with-deps chromium && npm test
         working-directory: e2e
