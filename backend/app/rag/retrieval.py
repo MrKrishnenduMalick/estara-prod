@@ -572,14 +572,16 @@ async def answer(
             hits.append(h)
         hits.sort(key=lambda h: -h.score)
         key = _key_term(part, df_all, ignore)
-        valid = [
+        matching = [
             h
             for h in hits
             if h.coverage >= COVERAGE_MIN
             and (h.lexical > 0 or h.fused > 0)
             and (key is None or any(_has(h.chunk, k) for k in key))
         ]
-        conflict = contradictions(valid[:6], ignore)  # before de-duplication: a contradiction
+        stale = [h for h in matching if kb.freshness(h.doc, prop)]
+        valid = [h for h in matching if not kb.freshness(h.doc, prop)]
+        conflict = contradictions(valid[:6], ignore)  # stale evidence cannot create a live conflict
         valid = _dedupe(valid)  # looks like a near-duplicate
         best = valid[0] if valid else None
         margin = (best.score - valid[1].score) if len(valid) > 1 else (best.score if best else 0)
@@ -607,9 +609,13 @@ async def answer(
                 **({"conflict": conflict} if conflict else {}),
                 **(
                     {
-                        "reason": "no verified passage covers this part"
-                        if not best
-                        else "evidence too weak to state as fact"
+                        "reason": (
+                            "matching evidence is overdue for review"
+                            if not best and stale
+                            else "no verified passage covers this part"
+                            if not best
+                            else "evidence too weak to state as fact"
+                        )
                     }
                     if decision == "withheld"
                     else {}
