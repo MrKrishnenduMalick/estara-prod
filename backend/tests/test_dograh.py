@@ -491,7 +491,7 @@ async def test_a_slow_tool_is_cut_off(phone, seeded, monkeypatch) -> None:  # no
 async def test_a_long_call_is_steered_not_cut(phone, seeded) -> None:  # noqa: ANN001
     await phone.ring()
     assert "call_time" not in await phone.use("search_units", city="Kolkata")
-    for minutes, words in ((12, "Offer a person"), (14.5, "Wrap up")):
+    for minutes, words in ((26, "Offer a person"), (29, "Wrap up")):
         await seeded.execute(
             update(Call).values(started_at=datetime.now(UTC) - timedelta(minutes=minutes))
         )
@@ -837,10 +837,10 @@ async def test_without_a_model_the_record_is_still_built(phone, seeded, dograh) 
 
 async def test_workplace_context_is_saved_and_returned_for_matching(client, phone, seeded) -> None:  # noqa: ANN001
     """A buyer workplace is a preference, not an inferred fact or hard constraint."""
-    await phone.ring("work-1")
+    await phone.ring("7001")
     out = await phone.use(
         "create_or_update_lead",
-        "work-1",
+        "7001",
         workplace="Salt Lake Sector V within 5 km",
     )
     assert out["status"] == "ok"
@@ -883,6 +883,7 @@ async def test_only_explicit_corrections_replace_existing_locations(phone, seede
 
     assert set(crm.prefs(lead).cities) == {"Kolkata", "Delhi"}
     await phone.use("search_units", "6003", city="Mumbai", correction=True)
+    await seeded.refresh(lead)
     assert crm.prefs(lead).cities == ["Mumbai"]
 
 
