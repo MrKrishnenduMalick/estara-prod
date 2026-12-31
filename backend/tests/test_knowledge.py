@@ -179,3 +179,44 @@ def test_chunker_keeps_sections() -> None:
     windows = kb.chunk([(3, long)])
     assert len(windows) == 4 and all(w.page == 3 for w in windows)  # starts 0,110,220,330
     assert windows[1].text.split()[0] == f"w{kb.CHUNK_WORDS - kb.OVERLAP}"
+
+
+async def test_rag_decomposes_multi_part_questions_with_separate_evidence(client, seeded) -> None:  # noqa: ANN001
+    h = await login(client, MANAGER)
+    doc = await upload(client, h, title="Booking guide", doc_type="policy", text=BOOKING)
+    await client.post(f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"})
+
+    out = await ask(client, "rag-multi", "What documents do NRI buyers need and how long do refunds take?")
+    assert out["status"] == "verified", out
+    assert len(out["parts"]) >= 2
+    assert all(part["decision"] == "answered" for part in out["parts"])
+    assert any("passport" in p["text"].lower() for p in out["passages"])
+    assert any("45 days" in p["text"].lower() for p in out["passages"])
+
+
+async def test_rag_withholds_conflicting_verified_policy_evidence(client, seeded) -> None:  # noqa: ANN001
+    h = await login(client, MANAGER)
+    first = await upload(
+        client,
+        h,
+        title="Booking guide",
+        doc_type="policy",
+        text="# Booking process\\nThe booking token is 2 percent of the agreement value.",
+    )
+    second = await upload(
+        client,
+        h,
+        title="Revised booking guide",
+        doc_type="policy",
+        text="# Booking process\\nThe booking token is 5 percent of the agreement value.",
+    )
+    for doc in (first, second):
+        await client.post(
+            f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"}
+        )
+
+    out = await ask(client, "rag-conflict", "What is the booking token amount?")
+    assert out["status"] == "conflict", out
+    assert not out["passages"]
+    assert out["parts"][0]["decision"] == "conflict"
+    assert out["parts"][0]["conflict"]
