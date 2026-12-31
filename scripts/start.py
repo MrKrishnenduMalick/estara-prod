@@ -23,7 +23,7 @@ API_HEALTH = "http://127.0.0.1:8080/api/health/live"
 
 
 def run(command: list[str]) -> None:
-    subprocess.run(command, cwd=ROOT, check=True)
+    # Commands are fixed internal Docker/setup invocations, never user-provided input.\n    subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
 
 
 def main() -> int:
@@ -32,7 +32,10 @@ def main() -> int:
         run([sys.executable, str(ROOT / "scripts" / "setup.py")])
     elif not TOP_ENV.exists() or not BACKEND_ENV.exists():
         print("[ESTARA] Setup is incomplete: .env and backend/.env must both exist.")
-        print("[ESTARA] Restore the missing file from your secure backup; do not regenerate secrets.")
+        print(
+            "[ESTARA] Restore the missing file from your secure backup; "
+            "do not regenerate secrets."
+        )
         return 1
 
     try:
@@ -55,8 +58,14 @@ def main() -> int:
                     print("[ESTARA] Ready.")
                     print("Dashboard: http://localhost:3080/login")
                     print("API:       http://localhost:8080")
-                    print("Dograh:    start your existing Dograh service separately, then connect it in Integrations.")
-                    print("Sign-in:   owner email and password are configured in backend/.env (SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD).")
+                    print(
+                        "Dograh:    start your existing Dograh service separately, "
+                        "then connect it in Integrations."
+                    )
+                    print(
+                        "Sign-in:   owner email and password are configured in backend/.env "
+                        "(SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD)."
+                    )
                     return 0
         except (OSError, urllib.error.URLError):
             time.sleep(3)
