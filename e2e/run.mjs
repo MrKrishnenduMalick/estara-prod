@@ -167,7 +167,7 @@ await check("salespeople do not see administration", async () => {
 const keyRow = (name) => admin.locator("tr", { hasText: name, has: admin.getByRole("button", { name: "Remove" }) });
 await check("API keys: add several, reorder, fall back, and never show a key again", async () => {
   await go(admin, "/app/keys/");
-  await admin.getByText(/Groq shut this model down/).waitFor();
+  await admin.getByText("The approved models", { exact: true }).waitFor();
   await admin.getByRole("button", { name: "Use another provider" }).click();
   const card = () => admin.locator("section", { has: admin.getByRole("heading", { name: /^(Other|Another|Custom|OpenAI-compatible)/ }) }).last();
   for (const [name, key] of [["First", "busy-key-000111"], ["Second", "good-key-000222"], ["Third", "good-key-000333"]]) {
