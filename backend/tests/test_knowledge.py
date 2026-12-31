@@ -181,6 +181,55 @@ def test_chunker_keeps_sections() -> None:
     assert windows[1].text.split()[0] == f"w{kb.CHUNK_WORDS - kb.OVERLAP}"
 
 
+async def test_rag_rephrased_and_multilingual_site_visit_questions(client, seeded) -> None:  # noqa: ANN001
+    h = await login(client, MANAGER)
+    policy = (
+        "# Site visit policy\\n"
+        "Prospective buyers may visit the property on Sundays. "
+        "Sunday site visits start at 10 AM and must be scheduled in advance."
+    )
+    doc = await upload(client, h, title="Site visit policy", doc_type="policy", text=policy)
+    await client.post(f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"})
+
+    questions = [
+        "Can I come and see the property on Sunday?",
+        "Are Sunday property viewings possible?",
+        "क्या मैं रविवार को प्रॉपर्टी देखने आ सकता हूँ?",
+        "রবিবার কি আমি প্রপার্টি দেখতে আসতে পারি?",
+    ]
+    for index, question in enumerate(questions):
+        out = await ask(client, f"rag-visit-language-{index}", question)
+        assert out["status"] in ("verified", "partial"), (question, out)
+        assert any(
+            p.get("section") == "Site visit policy"
+            and "sundays" in p.get("text", "").lower()
+            and "10 am" in p.get("text", "").lower()
+            for p in out.get("passages", [])
+        ), (question, out)
+
+
+async def test_rag_rephrased_refund_questions_retrieve_same_verified_evidence(
+    client, seeded
+) -> None:  # noqa: ANN001
+    h = await login(client, MANAGER)
+    doc = await upload(client, h, title="Booking guide", doc_type="policy", text=BOOKING)
+    await client.post(f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"})
+
+    questions = [
+        "How long does a refund take after cancellation?",
+        "When will I receive my money back if I cancel?",
+        "What is the refund processing period?",
+    ]
+    for index, question in enumerate(questions):
+        out = await ask(client, f"rag-refund-rephrase-{index}", question)
+        assert out["status"] == "verified", (question, out)
+        assert any(
+            p.get("section") == "Cancellation and refund"
+            and "45 days" in p.get("text", "").lower()
+            for p in out.get("passages", [])
+        ), (question, out)
+
+
 async def test_rag_decomposes_multi_part_questions_with_separate_evidence(client, seeded) -> None:  # noqa: ANN001
     h = await login(client, MANAGER)
     doc = await upload(client, h, title="Booking guide", doc_type="policy", text=BOOKING)
