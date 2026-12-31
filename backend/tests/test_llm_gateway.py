@@ -241,7 +241,7 @@ async def test_tools_only_go_to_models_that_support_them(db, llm) -> None:  # no
 async def test_a_conversation_with_tools_survives_a_change_of_provider(db, llm) -> None:  # noqa: ANN001
     await add(db, "groq", "groq-1111", model=catalog.LOCKED_PRIMARY["model"])
     await add(db, "groq", "groq-2222", model=catalog.LOCKED_FALLBACK["model"])
-    llm.plan["groq-1111"] = [500]
+    llm.plan["groq-1111"] = [500, 500]
     messages = [
         Message("system", "Be brief"),
         Message("user", "Any 3 beds?"),
