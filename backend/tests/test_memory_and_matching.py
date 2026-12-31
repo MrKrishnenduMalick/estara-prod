@@ -248,3 +248,38 @@ def test_parsers() -> None:
     assert memory.date_of("December 2027").isoformat() == "2027-12-31"
     assert memory.phone_key("+91 98300-00222") == "9830000222"
     assert memory.names_match("Meera Das", "meera") and not memory.names_match("Meera", "Arjun")
+
+
+async def test_explicit_correction_replaces_workplace_and_amenities_only(client, seeded) -> None:  # noqa: ANN001
+    first = await tool(
+        client,
+        "correction-1",
+        "search_units",
+        {
+            "city": "Kolkata",
+            "workplace": "New Town within 5 km",
+            "amenities": ["lift", "parking"],
+        },
+    )
+    assert first["status"] in ("ok", "no_match")
+    second = await tool(
+        client,
+        "correction-1",
+        "search_units",
+        {
+            "workplace": "Salt Lake within 3 km",
+            "amenities": ["lift"],
+            "correction": True,
+        },
+    )
+    assert second["status"] in ("ok", "no_match")
+    lead = await seeded.scalar(
+        select(Lead)
+        .where(Lead.merged_into_id.is_(None))
+        .order_by(Lead.created_at.desc())
+        .limit(1)
+    )
+    rows = await memory.active(seeded, lead.id)
+    assert [r.value for r in rows if r.key == "workplace"] == ["Salt Lake within 3 km"]
+    assert [r.value for r in rows if r.key == "amenity"] == ["lift"]
+    assert lead.preferences.cities == ["Kolkata"]
