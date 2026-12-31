@@ -255,7 +255,7 @@ async def test_rag_withholds_evidence_past_its_review_date(client, seeded) -> No
         h,
         title="Expired booking policy",
         doc_type="policy",
-        text="# Booking process\\nThe booking token is 2 percent of the agreement value.",
+        text="# Booking process\nThe booking token is 2 percent of the agreement value.",
         review_by=(date.today() - timedelta(days=1)).isoformat(),
     )
     await client.post(f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"})
