@@ -257,11 +257,15 @@ async def test_explicit_correction_replaces_workplace_and_amenities_only(client,
         "search_units",
         {
             "city": "Kolkata",
+            "property_type": "apartment",
+            "bedrooms": 3,
+            "budget": "1.6 crore",
+            "budget_type": "maximum",
             "workplace": "New Town within 5 km",
             "amenities": ["lift", "parking"],
         },
     )
-    assert first["status"] in ("ok", "no_match")
+    assert first["status"] in ("ok", "no_match"), first
     second = await tool(
         client,
         "correction-1",
@@ -272,7 +276,7 @@ async def test_explicit_correction_replaces_workplace_and_amenities_only(client,
             "correction": True,
         },
     )
-    assert second["status"] in ("ok", "no_match")
+    assert second["status"] in ("ok", "no_match"), second
     lead = await seeded.scalar(
         select(Lead).where(Lead.merged_into_id.is_(None)).order_by(Lead.created_at.desc()).limit(1)
     )
