@@ -497,7 +497,9 @@ async def create_or_update_lead(ctx: ToolContext, a: C.LeadInput) -> Result:
     args = _profile_args(a, skip=guessed | {"amenities"} & guessed)
     if args.get("city") or args.get("locality"):
         T._merge_search_args(
-            lead, {k: args[k] for k in ("city", "locality") if k in args}, correction=a.correction is True
+            lead,
+            {k: args[k] for k in ("city", "locality") if k in args},
+            correction=a.correction is True,
         )
     for f in ("name", "phone", "email", "timeline", "decision_makers", "family_size"):
         v = getattr(a, f)
