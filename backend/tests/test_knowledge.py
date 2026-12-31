@@ -184,7 +184,7 @@ def test_chunker_keeps_sections() -> None:
 async def test_rag_rephrased_and_multilingual_site_visit_questions(client, seeded) -> None:  # noqa: ANN001
     h = await login(client, MANAGER)
     policy = (
-        "# Site visit policy\\n"
+        "# Site visit policy\n"
         "Prospective buyers may visit the property on Sundays. "
         "Sunday site visits start at 10 AM and must be scheduled in advance."
     )
