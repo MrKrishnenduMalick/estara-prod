@@ -224,8 +224,7 @@ async def test_rag_rephrased_refund_questions_retrieve_same_verified_evidence(
         out = await ask(client, f"rag-refund-rephrase-{index}", question)
         assert out["status"] == "verified", (question, out)
         assert any(
-            p.get("section") == "Cancellation and refund"
-            and "45 days" in p.get("text", "").lower()
+            p.get("section") == "Cancellation and refund" and "45 days" in p.get("text", "").lower()
             for p in out.get("passages", [])
         ), (question, out)
 
