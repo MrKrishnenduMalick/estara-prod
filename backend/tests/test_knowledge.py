@@ -205,14 +205,14 @@ async def test_rag_withholds_conflicting_verified_policy_evidence(client, seeded
         h,
         title="Booking guide",
         doc_type="policy",
-        text="# Booking process\\nThe booking token is 2 percent of the agreement value.",
+        text="# Booking process\nThe booking token is 2 percent of the agreement value.",
     )
     second = await upload(
         client,
         h,
         title="Revised booking guide",
         doc_type="policy",
-        text="# Booking process\\nThe booking token is 5 percent of the agreement value.",
+        text="# Booking process\nThe booking token is 5 percent of the agreement value.",
     )
     for doc in (first, second):
         await client.post(
