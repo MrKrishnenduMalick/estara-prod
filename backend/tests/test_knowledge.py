@@ -246,7 +246,70 @@ async def test_rag_decomposes_multi_part_questions_with_separate_evidence(client
     assert any("45 days" in p["text"].lower() for p in out["passages"])
 
 
+async def test_rag_withholds_evidence_past_its_review_date(client, seeded) -> None:  # noqa: ANN001
+    from datetime import date, timedelta
+
+    h = await login(client, MANAGER)
+    doc = await upload(
+        client,
+        h,
+        title="Expired booking policy",
+        doc_type="policy",
+        text="# Booking process\\nThe booking token is 2 percent of the agreement value.",
+        review_by=(date.today() - timedelta(days=1)).isoformat(),
+    )
+    await client.post(f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"})
+
+    out = await ask(client, "rag-stale-policy", "What is the booking token amount?")
+    assert out["status"] == "not_found", out
+    assert not out.get("passages", [])
+    assert "overdue for review" in out.get("reason", "")
+
+
+async def test_rag_returns_only_supported_parts_of_a_multipart_question(client, seeded) -> None:  # noqa: ANN001
+    h = await login(client, MANAGER)
+    doc = await upload(client, h, title="Booking guide", doc_type="policy", text=BOOKING)
+    await client.post(f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"})
+
+    out = await ask(
+        client,
+        "rag-partial-evidence",
+        "What documents do NRI buyers need and what is the terrace pool policy?",
+    )
+    assert out["status"] == "partial", out
+    assert any(part["decision"] == "answered" for part in out["parts"])
+    assert any(part["decision"] == "withheld" for part in out["parts"])
+    assert all("passport" in p["text"].lower() for p in out["passages"])
+
+
 async def test_rag_withholds_conflicting_verified_policy_evidence(client, seeded) -> None:  # noqa: ANN001
+    h = await login(client, MANAGER)
+    first = await upload(
+        client,
+        h,
+        title="Booking guide",
+        doc_type="policy",
+        text="# Booking process\nThe booking token is 2 percent of the agreement value.",
+    )
+    second = await upload(
+        client,
+        h,
+        title="Revised booking guide",
+        doc_type="policy",
+        text="# Booking process\nThe booking token is 5 percent of the agreement value.",
+    )
+    for doc in (first, second):
+        await client.post(
+            f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"}
+        )
+
+    out = await ask(client, "rag-conflict", "What is the booking token amount?")
+    assert out["status"] == "conflict", out
+    assert not out.get("passages", [])
+    assert out["parts"][0]["decision"] == "conflict"
+    assert not out["parts"][0].get("passages", [])
+    assert out["parts"][0]["conflict"]
+(client, seeded) -> None:  # noqa: ANN001
     h = await login(client, MANAGER)
     first = await upload(
         client,
