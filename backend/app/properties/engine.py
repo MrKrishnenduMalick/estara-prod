@@ -18,7 +18,7 @@ from app import vocab
 from app.db import workspace_of
 from app.models import Property
 from app.money import USD_RATES, approx_usd_text, short_price, spoken_price, to_usd
-from app.properties.evidence import is_fresh
+from app.properties.evidence import is_fresh, unit as evidence_unit
 
 SQM = Decimal("10.7639")
 LIVE = ("available", "limited")
@@ -943,8 +943,31 @@ async def recommend(
                     if above
                     else {}
                 ),
-                "why_it_fits": why[:4] or ["closest available match"],
+                "why_it_fits": why[:4]
+                or ["Available listing; no additional preference advantage is established by the recorded data."],
                 "within_budget": None if not b.budget else not _stretch,
+                "recommendation_evidence": {
+                    "property_record": evidence_unit(p),
+                    "data_source": p.data_source,
+                    "availability_confirmed": is_fresh(p),
+                    "verified_at": p.verified_at.isoformat() if p.verified_at else None,
+                    "location_verified": bool(p.location_verified),
+                },
+                "requirements_analysis": {
+                    "mandatory_passed": [
+                        x["requirement"] for x in c["checks"] if x["result"] == "pass"
+                    ],
+                    "mandatory_failed": [
+                        {"requirement": x["requirement"], "evidence": x["evidence"]}
+                        for x in c["checks"] if x["result"] == "fail"
+                    ],
+                    "mandatory_unverified": [
+                        {"requirement": x["requirement"], "evidence": x["evidence"]}
+                        for x in c["checks"] if x["result"] == "unknown"
+                    ],
+                    "preferences_met": c["preferences_met"],
+                    "preferences_not_met": c["preferences_not_met"],
+                },
                 "satisfied": [
                     x["requirement"]
                     for x in c["checks"]
