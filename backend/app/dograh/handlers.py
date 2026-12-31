@@ -279,9 +279,14 @@ async def _hard_needs(
     if a.min_area and "min_area" not in skip:
         await keep("min_area", f"{a.min_area:g} sq ft")
     if a.workplace and "workplace" not in skip:
+        if a.correction:
+            # A correction replaces the old destination; an ordinary addition may keep both.
+            await memory.withdraw(ctx.db, lead, "workplace")
         await keep("workplace", a.workplace, priority="strong")
-    for x in a.amenities or []:
-        if "amenities" not in skip:
+    if a.amenities and "amenities" not in skip:
+        if a.correction:
+            await memory.withdraw(ctx.db, lead, "amenity")
+        for x in a.amenities:
             await keep("amenity", x)
     return unclear
 
