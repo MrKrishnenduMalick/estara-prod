@@ -110,7 +110,7 @@ async def test_the_retired_model_goes_to_the_fallback_and_says_why(db, llm) -> N
     assert done.model == catalog.LOCKED_FALLBACK["model"]
     row = await db.get(LlmRequest, done.request_id)
     assert row.attempts[0]["class"] == "model_unavailable"
-    assert (await health(db))["groq-2222"] == "untested"  # the keys are not to blame
+    assert (await health(db))["groq-2222"] == "healthy"  # the fallback key answered successfully
 
 
 async def test_invalid_requests_are_not_retried_anywhere(db, llm) -> None:  # noqa: ANN001
