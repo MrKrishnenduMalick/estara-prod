@@ -18,7 +18,7 @@ def system_prompt(addendum: str | None = None) -> str:
     p = workspace.profile()
     extra = addendum if addendum is not None else str(workspace.setting("agent_notes", "") or "")
     s = policy.get_settings()
-    late, limit = s.handover_offer_seconds // 60, s.max_call_seconds // 60
+    limit = s.max_call_seconds // 60
     recording = (
         "- The greeting asks whether the call may be recorded. When they answer, save it with "
         "create_or_update_lead (recording_consent true or false). If they say no, carry on "
