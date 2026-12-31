@@ -186,7 +186,11 @@ async def test_rag_decomposes_multi_part_questions_with_separate_evidence(client
     doc = await upload(client, h, title="Booking guide", doc_type="policy", text=BOOKING)
     await client.post(f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"})
 
-    out = await ask(client, "rag-multi", "What documents do NRI buyers need and how long do refunds take?")
+    out = await ask(
+        client,
+        "rag-multi",
+        "What documents do NRI buyers need and how long do refunds take?",
+    )
     assert out["status"] == "verified", out
     assert len(out["parts"]) >= 2
     assert all(part["decision"] == "answered" for part in out["parts"])
