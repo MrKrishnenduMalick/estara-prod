@@ -8,6 +8,7 @@ from decimal import Decimal
 from conftest import tool_message
 from sqlalchemy import select
 
+from app import tokens
 from app.memory import service as memory
 from app.models import BuyerRequirement, Lead, LeadProperty, Property
 from app.properties import engine
@@ -251,35 +252,40 @@ def test_parsers() -> None:
 
 
 async def test_explicit_correction_replaces_workplace_and_amenities_only(client, seeded) -> None:  # noqa: ANN001
-    first = await tool(
-        client,
-        "correction-1",
-        "search_units",
-        {
-            "city": "Kolkata",
-            "property_type": "apartment",
-            "bedrooms": 3,
-            "budget": "1.6 crore",
-            "budget_type": "maximum",
-            "workplace": "New Town within 5 km",
-            "amenities": ["lift", "parking"],
-        },
+    token = await tokens.issue(seeded, "dograh", "correction-test")
+    await seeded.commit()
+    headers = {"Authorization": f"Bearer {token}"}
+    url = "/api/dograh/tools/search_units"
+    call_id = "correction-1"
+    caller = "+919830000991"
+
+    async def search(**args):
+        response = await client.post(
+            url,
+            headers=headers,
+            json={"call_id": call_id, "caller_number": caller, **args},
+        )
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    first = await search(
+        city="Kolkata",
+        property_type="apartment",
+        bedrooms=3,
+        budget="1.6 crore",
+        budget_type="maximum",
+        workplace="New Town within 5 km",
+        amenities=["lift", "parking"],
     )
     assert first["status"] in ("ok", "no_match"), first
-    second = await tool(
-        client,
-        "correction-1",
-        "search_units",
-        {
-            "workplace": "Salt Lake within 3 km",
-            "amenities": ["lift"],
-            "correction": True,
-        },
+    second = await search(
+        workplace="Salt Lake within 3 km",
+        amenities=["lift"],
+        correction=True,
     )
     assert second["status"] in ("ok", "no_match"), second
-    lead = await seeded.scalar(
-        select(Lead).where(Lead.merged_into_id.is_(None)).order_by(Lead.created_at.desc()).limit(1)
-    )
+    lead = await seeded.scalar(select(Lead).where(Lead.phone == caller))
+    assert lead is not None
     rows = await memory.active(seeded, lead.id)
     assert [r.value for r in rows if r.key == "workplace"] == ["Salt Lake within 3 km"]
     assert [r.value for r in rows if r.key == "amenity"] == ["lift"]
