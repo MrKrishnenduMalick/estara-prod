@@ -23,7 +23,8 @@ API_HEALTH = "http://127.0.0.1:8080/api/health/live"
 
 
 def run(command: list[str]) -> None:
-    # Commands are fixed internal Docker/setup invocations, never user-provided input.\n    subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+    # Commands are fixed internal Docker/setup invocations, never user-provided input.
+    subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
 
 
 def main() -> int:
