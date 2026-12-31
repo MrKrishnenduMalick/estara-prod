@@ -277,9 +277,13 @@ async def test_explicit_correction_replaces_workplace_and_amenities_only(client,
         },
     )
     assert second["status"] in ("ok", "no_match"), second
-    lead = await seeded.scalar(
-        select(Lead).where(Lead.merged_into_id.is_(None)).order_by(Lead.created_at.desc()).limit(1)
+    lead_query = (
+        select(Lead)
+        .where(Lead.merged_into_id.is_(None))
+        .order_by(Lead.created_at.desc())
+        .limit(1)
     )
+    lead = await seeded.scalar(lead_query)
     rows = await memory.active(seeded, lead.id)
     assert [r.value for r in rows if r.key == "workplace"] == ["Salt Lake within 3 km"]
     assert [r.value for r in rows if r.key == "amenity"] == ["lift"]
