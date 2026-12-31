@@ -17,10 +17,10 @@ from app.dograh import completion, contract, handlers, provision
 from app.dograh import gateway as door
 from app.llm import gateway as llm_gateway
 from app.models import (
+    BuyerRequirement,
     Call,
     CallIntelligence,
     CallRecording,
-    BuyerRequirement,
     Concern,
     Consent,
     Contact,
