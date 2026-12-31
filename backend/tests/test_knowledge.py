@@ -221,6 +221,7 @@ async def test_rag_withholds_conflicting_verified_policy_evidence(client, seeded
 
     out = await ask(client, "rag-conflict", "What is the booking token amount?")
     assert out["status"] == "conflict", out
-    assert not out["passages"]
+    assert not out.get("passages", [])
     assert out["parts"][0]["decision"] == "conflict"
+    assert not out["parts"][0].get("passages", [])
     assert out["parts"][0]["conflict"]
