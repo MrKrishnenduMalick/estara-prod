@@ -309,27 +309,6 @@ async def test_rag_withholds_conflicting_verified_policy_evidence(client, seeded
     assert out["parts"][0]["decision"] == "conflict"
     assert not out["parts"][0].get("passages", [])
     assert out["parts"][0]["conflict"]
-(client, seeded) -> None:  # noqa: ANN001
-    h = await login(client, MANAGER)
-    first = await upload(
-        client,
-        h,
-        title="Booking guide",
-        doc_type="policy",
-        text="# Booking process\nThe booking token is 2 percent of the agreement value.",
-    )
-    second = await upload(
-        client,
-        h,
-        title="Revised booking guide",
-        doc_type="policy",
-        text="# Booking process\nThe booking token is 5 percent of the agreement value.",
-    )
-    for doc in (first, second):
-        await client.post(
-            f"/api/knowledge/{doc['id']}/verify", headers=h, json={"status": "verified"}
-        )
-
     out = await ask(client, "rag-conflict", "What is the booking token amount?")
     assert out["status"] == "conflict", out
     assert not out.get("passages", [])
