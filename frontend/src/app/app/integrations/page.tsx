@@ -130,7 +130,7 @@ function Integrations() {
         return (
           <section key={g} className="stack-s"><div className="between"><h2>{g}</h2><span className="small muted">{hint}</span></div>
             <div className="grid g3" style={{ alignItems: "stretch" }}>{mine.map((s) => <Card key={s.key} s={s} reload={r.reload} />)}
-              {g === "Voice" && <section className="card stack-s"><div className="between"><h3>Groq voice models</h3><Badge>Language models</Badge></div><p className="small" style={{ color: "var(--ink-2)" }}>Groq handles the agent's live-call responses. Add a primary key and a separate fallback key.</p><div><Link className="btn small" href="/app/keys/">Manage API keys</Link></div></section>}</div>
+              {g === "Voice" && <section className="card stack-s"><div className="between"><h3>Groq voice models</h3><Badge>Language models</Badge></div><p className="small" style={{ color: "var(--ink-2)" }}>Groq handles the agent&apos;s live-call responses. Add a primary key and a separate fallback key.</p><div><Link className="btn small" href="/app/keys/">Manage API keys</Link></div></section>}</div>
             {other.length > 0 && <p className="tiny muted">Not used in your country: {other.map((s) => s.name).join(", ")}.</p>}
           </section>);
       })}
