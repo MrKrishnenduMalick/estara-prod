@@ -835,9 +835,7 @@ async def test_without_a_model_the_record_is_still_built(phone, seeded, dograh) 
     assert await seeded.scalar(select(func.count()).select_from(RecommendedAction)) >= 2
 
 
-async def test_workplace_context_is_saved_and_returned_for_matching(
-    client, phone, seeded
-) -> None:  # noqa: ANN001
+async def test_workplace_context_is_saved_and_returned_for_matching(client, phone, seeded) -> None:  # noqa: ANN001
     """A buyer workplace is a preference, not an inferred fact or hard constraint."""
     await phone.ring("work-1")
     out = await phone.use(
