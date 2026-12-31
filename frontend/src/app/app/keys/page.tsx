@@ -139,7 +139,7 @@ function Keys() {
       {shown.length < d.data.providers.length && <div><button className="btn" onClick={() => setAll(true)}>Use another provider</button></div>}
       <Routing key={JSON.stringify(d.data.routing)} d={d.data} reload={d.reload} />
       <details><summary>Recent requests</summary><div style={{ paddingTop: 12 }}><History /></div></details>
-      <p className="tiny muted">Live calls run inside Dograh with your first Groq key and first Gemini key. ESTARA uses every key above for reading finished calls and other work of its own.</p>
+      <p className="tiny muted">Live calls run inside Dograh with your primary Groq key and backup Groq key. ESTARA uses every key above for reading finished calls and other work of its own.</p>
     </div>
   );
 }
