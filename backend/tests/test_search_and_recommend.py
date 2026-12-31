@@ -164,3 +164,34 @@ def test_unit_names_are_speakable() -> None:
         "Skylark Gardens unit A 508, 2 BHK flat"
     )
     assert engine.say_name("Aurora Acres Unit 63, plot") == "Aurora Acres Unit 63, plot"
+
+async def test_recommendations_explain_fit_tradeoffs_and_source_evidence(seeded) -> None:  # noqa: ANN001
+    buyer = engine.Buyer(
+        cities=["Kolkata"],
+        bedrooms_min=3,
+        bedrooms_max=3,
+        budget=Decimal("20000000"),
+        currency="INR",
+        budget_type="maximum",
+        purpose="family_home",
+        amenities=["swimming pool", "rooftop helipad"],
+    )
+    out = await engine.recommend(seeded, buyer)
+    assert out["results"]
+    for result in out["results"]:
+        evidence = result["recommendation_evidence"]
+        analysis = result["requirements_analysis"]
+        assert evidence["property_record"].startswith("unit:")
+        assert evidence["data_source"]
+        assert isinstance(evidence["availability_confirmed"], bool)
+        assert set(analysis) == {
+            "mandatory_passed",
+            "mandatory_failed",
+            "mandatory_unverified",
+            "preferences_met",
+            "preferences_not_met",
+        }
+        assert result["why_it_fits"]
+        assert "closest available match" not in result["why_it_fits"]
+        assert analysis["preferences_not_met"] == result.get("preferences_not_met", [])
+
