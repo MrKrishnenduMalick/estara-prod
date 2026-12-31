@@ -58,10 +58,7 @@ async def health(db) -> dict[str, str]:  # noqa: ANN001
 
 async def test_locked_models_are_the_default(db) -> None:  # noqa: ANN001
     conf = await gateway.settings(WS)
-    assert [(r["provider"], r["model"]) for r in conf["routes"]] == [
-        ("groq", "llama-3.3-70b-versatile"),
-        ("gemini", "gemini-3.8-flash"),
-    ]
+    assert conf["routes"] == catalog.DEFAULT_ROUTES
 
 
 async def test_twelve_keys_are_tried_in_priority_order(db, llm) -> None:  # noqa: ANN001
@@ -90,19 +87,18 @@ async def test_priority_beats_age_and_disabled_keys_are_skipped(db, llm) -> None
 
 
 async def test_falls_back_to_gemini_when_groq_is_spent(db, llm) -> None:  # noqa: ANN001
-    await add(db, "groq", "groq-1111", "groq-2222")
-    await add(db, "gemini", "gem-1111")
-    for k in ("groq-1111", "groq-2222"):
-        llm.plan[k] = [429]
+    await add(db, "groq", "groq-1111", model=catalog.LOCKED_PRIMARY["model"])
+    await add(db, "groq", "groq-2222", model=catalog.LOCKED_FALLBACK["model"])
+    llm.plan["groq-1111"] = [429]
     done = await run()
-    assert (done.provider, done.model) == ("gemini", "gemini-3.8-flash")
-    assert llm.used() == ["groq-1111", "groq-2222", "gem-1111"]
+    assert (done.provider, done.model) == ("groq", catalog.LOCKED_FALLBACK["model"])
+    assert llm.used() == ["groq-1111", "groq-2222"]
 
 
 async def test_the_retired_model_goes_to_the_fallback_and_says_why(db, llm) -> None:  # noqa: ANN001
     """Groq's answer for a shut-down model must not burn through every Groq key."""
-    await add(db, "groq", "groq-1111", "groq-2222")
-    await add(db, "gemini", "gem-1111")
+    await add(db, "groq", "groq-1111", model="llama-3.3-70b-versatile")
+    await add(db, "groq", "groq-2222", model=catalog.LOCKED_FALLBACK["model"])
     llm.plan["groq-1111"] = [
         httpx.Response(
             404,
@@ -110,7 +106,8 @@ async def test_the_retired_model_goes_to_the_fallback_and_says_why(db, llm) -> N
         )
     ]
     done = await run()
-    assert llm.used() == ["groq-1111", "gem-1111"] and done.provider == "gemini"
+    assert llm.used() == ["groq-1111", "groq-2222"] and done.provider == "groq"
+    assert done.model == catalog.LOCKED_FALLBACK["model"]
     row = await db.get(LlmRequest, done.request_id)
     assert row.attempts[0]["class"] == "model_unavailable"
     assert (await health(db))["groq-2222"] == "untested"  # the keys are not to blame
@@ -118,7 +115,6 @@ async def test_the_retired_model_goes_to_the_fallback_and_says_why(db, llm) -> N
 
 async def test_invalid_requests_are_not_retried_anywhere(db, llm) -> None:  # noqa: ANN001
     await add(db, "groq", "groq-1111", "groq-2222")
-    await add(db, "gemini", "gem-1111")
     llm.plan["groq-1111"] = [400]
     with pytest.raises(gateway.GatewayError) as e:
         await run()
@@ -233,17 +229,18 @@ async def test_repeating_a_request_does_not_pay_twice(db, llm) -> None:  # noqa:
 
 async def test_tools_only_go_to_models_that_support_them(db, llm) -> None:  # noqa: ANN001
     await add(db, "groq", "groq-guard", model="llama-guard-4")
-    await add(db, "gemini", "gem-1111")
+    await add(db, "groq", "groq-tools", model=catalog.LOCKED_FALLBACK["model"])
     tool = Tool("search", "Search", {"type": "object", "properties": {}})
     done = await run(req=ask(tools=[tool]))
-    assert done.provider == "gemini" and llm.used() == ["gem-1111"]
+    assert done.provider == "groq" and done.model == catalog.LOCKED_FALLBACK["model"]
+    assert llm.used() == ["groq-tools"]
     row = await db.get(LlmRequest, done.request_id)
     assert row.attempts[0]["class"] == "unsupported"
 
 
 async def test_a_conversation_with_tools_survives_a_change_of_provider(db, llm) -> None:  # noqa: ANN001
-    await add(db, "groq", "groq-1111")
-    await add(db, "gemini", "gem-1111")
+    await add(db, "groq", "groq-1111", model=catalog.LOCKED_PRIMARY["model"])
+    await add(db, "groq", "groq-2222", model=catalog.LOCKED_FALLBACK["model"])
     llm.plan["groq-1111"] = [500]
     messages = [
         Message("system", "Be brief"),
@@ -254,14 +251,11 @@ async def test_a_conversation_with_tools_survives_a_change_of_provider(db, llm) 
     ]
     tool = Tool("search", "S", {"type": "object", "properties": {"beds": {"type": "integer"}}})
     await run(req=Request(messages, tools=[tool]))
-    groq, gem = llm.calls[0][2], llm.calls[-1][2]
-    assert groq["messages"][2]["tool_calls"][0]["function"]["arguments"] == '{"beds": 3}'
-    assert groq["messages"][3]["tool_call_id"] == "c1"
-    assert gem["systemInstruction"]["parts"][0]["text"] == "Be brief"
-    assert gem["contents"][1]["parts"][0]["functionCall"] == {"name": "search", "args": {"beds": 3}}
-    reply = gem["contents"][2]["parts"][0]["functionResponse"]
-    assert reply == {"name": "search", "response": {"units": 2}}
-    assert gem["contents"][2]["parts"][1]["text"] == "Which is cheaper?"
+    primary, fallback = llm.calls[0][2], llm.calls[-1][2]
+    assert primary["messages"][2]["tool_calls"][0]["function"]["arguments"] == '{"beds": 3}'
+    assert primary["messages"][3]["tool_call_id"] == "c1"
+    assert fallback["messages"] == primary["messages"]
+    assert fallback["model"] == catalog.LOCKED_FALLBACK["model"]
 
 
 class Pick(BaseModel):
@@ -270,18 +264,15 @@ class Pick(BaseModel):
 
 
 async def test_structured_answers_are_validated(db, llm) -> None:  # noqa: ANN001
-    await add(db, "groq", "groq-1111")
-    await add(db, "gemini", "gem-1111")
+    await add(db, "groq", "groq-1111", model=catalog.LOCKED_PRIMARY["model"])
+    await add(db, "groq", "groq-2222", model=catalog.LOCKED_FALLBACK["model"])
     llm.plan["groq-1111"] = ["I'd rather chat"]
-    llm.plan["gem-1111"] = ['```json\n{"title": "ok", "count": 2}\n```']
+    llm.plan["groq-2222"] = ['```json\n{"title": "ok", "count": 2}\n```']
     done = await run(model_type=Pick)
-    assert done.parsed == Pick(title="ok", count=2) and done.provider == "gemini"
-    groq, gem = llm.calls[0][2], llm.calls[1][2]
-    # Llama 3.3 has no strict schema mode: it gets JSON mode plus the schema in words.
-    assert groq["response_format"] == {"type": "json_object"}
-    assert "JSON Schema" in groq["messages"][0]["content"]
-    assert set(gem["generationConfig"]["responseSchema"]["properties"]) == {"title", "count"}
-    assert gem["generationConfig"]["responseSchema"]["properties"]["count"]["nullable"] is True
+    assert done.parsed == Pick(title="ok", count=2) and done.provider == "groq"
+    primary, fallback = llm.calls[0][2], llm.calls[1][2]
+    assert primary["response_format"]["type"] == "json_schema"
+    assert fallback["response_format"]["type"] == "json_schema"
 
 
 def test_strict_schema_keeps_a_field_called_title() -> None:
@@ -341,7 +332,8 @@ async def test_keys_through_the_dashboard(client, seeded, llm) -> None:  # noqa:
     assert "gsk_secret" not in json.dumps(out)
     # The retired model is called out, not hidden and not replaced.
     assert out["routing"]["locked_default"] is True
-    assert "openai/gpt-oss-120b" in out["routing"]["warnings"][0]["message"]
+    assert out["routing"]["routes"] == catalog.DEFAULT_ROUTES
+    assert out["routing"]["warnings"] == []
 
     # Nothing readable in the database, the audit log or the application log.
     raw = " ".join(await db.scalars(select(LlmKey.secret_enc)))
@@ -357,7 +349,7 @@ async def test_keys_through_the_dashboard(client, seeded, llm) -> None:  # noqa:
     await db.refresh(gone)
     assert gone.secret_enc == "" and gone.revoked_at
     out = (await client.post("/api/llm/try", headers=h)).json()
-    assert out["ok"] and out["model"] == "llama-3.3-70b-versatile"
+    assert out["ok"] and out["model"] == catalog.LOCKED_PRIMARY["model"]
 
 
 async def test_only_administrators_reach_keys(client, seeded, llm) -> None:  # noqa: ANN001
@@ -375,18 +367,18 @@ async def test_changing_the_locked_model_needs_approval(client, seeded, llm) -> 
     h = await login(client, ADMIN)
     body = {
         "routes": [
-            {"provider": "groq", "model": "openai/gpt-oss-120b"},
+            {"provider": "groq", "model": "llama-3.3-70b-versatile"},
             catalog.LOCKED_FALLBACK,
         ]
     }
     assert (await client.put("/api/llm/routing", headers=h, json=body)).status_code == 409
     r = await client.put("/api/llm/routing", headers=h, json=body | {"approve_change": True})
     assert r.status_code == 200
-    assert (await gateway.settings(WS))["routes"][0]["model"] == "openai/gpt-oss-120b"
+    assert (await gateway.settings(WS))["routes"][0]["model"] == "llama-3.3-70b-versatile"
     who = await seeded.scalar(
         text("SELECT detail->'from'->0->>'model' FROM audit_log WHERE action='llm_routing.update'")
     )
-    assert who == "llama-3.3-70b-versatile"
+    assert who == "openai/gpt-oss-120b"
 
 
 async def test_a_bad_key_is_saved_but_reported(client, seeded, llm) -> None:  # noqa: ANN001
