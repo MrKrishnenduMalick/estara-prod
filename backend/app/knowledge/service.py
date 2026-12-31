@@ -187,6 +187,8 @@ SYNONYMS = {
     "receive": ["refund"],
     "money": ["refund"],
     "back": ["refund"],
+    "processing": ["refund", "cancellation"],
+    "period": ["refund", "cancellation"],
     "cancellation": ["refund"],
     "nri": ["overseas", "abroad"],
     "nris": ["nri"],
