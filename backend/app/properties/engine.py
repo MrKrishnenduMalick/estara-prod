@@ -963,11 +963,13 @@ async def recommend(
                     ],
                     "mandatory_failed": [
                         {"requirement": x["requirement"], "evidence": x["evidence"]}
-                        for x in c["checks"] if x["result"] == "fail"
+                        for x in c["checks"]
+                        if x["result"] == "fail"
                     ],
                     "mandatory_unverified": [
                         {"requirement": x["requirement"], "evidence": x["evidence"]}
-                        for x in c["checks"] if x["result"] == "unknown"
+                        for x in c["checks"]
+                        if x["result"] == "unknown"
                     ],
                     "preferences_met": c["preferences_met"],
                     "preferences_not_met": c["preferences_not_met"],
