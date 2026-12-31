@@ -838,7 +838,7 @@ async def test_without_a_model_the_record_is_still_built(phone, seeded, dograh) 
 async def test_workplace_context_is_saved_and_returned_for_matching(
     client, phone, seeded
 ) -> None:  # noqa: ANN001
-    """A buyer's regular workplace is a useful preference, not an inferred fact or hard constraint."""
+    """A buyer workplace is a preference, not an inferred fact or hard constraint."""
     await phone.ring("work-1")
     out = await phone.use(
         "create_or_update_lead",
@@ -925,7 +925,8 @@ async def test_setup_builds_the_agent_and_checks_it(client, seeded, dograh, monk
         assert conf["stt"]["settings"]["model"] == "nova-3-general"
         assert conf["llm"]["settings"]["model"] == "openai/gpt-oss-120b"
         back = conf["llm_fallback"]["rules"][0]["target"]
-        assert by_id[back["provider_connection_uuid"]]["provider"] == "groq"\n        assert back["settings"]["model"] == "openai/gpt-oss-20b"
+        assert by_id[back["provider_connection_uuid"]]["provider"] == "groq"
+        assert back["settings"]["model"] == "openai/gpt-oss-20b"
         voice = by_id[conf["tts"]["provider_connection_uuid"]]
         assert voice["provider"] == "speaches" and conf["tts"]["settings"]["model"] == "mulberry"
         assert voice["connection_settings"]["base_url"].endswith("/api/voice/tts/v1")
